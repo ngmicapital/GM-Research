@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha — Footprint Charts | Sunday, 29 November 2026</title>
+<meta property="og:description" content="Footprint charts open each candle into bid and ask volume per price. Read stacked rows at levels that matter, not single prints.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#faf8f5;
+  --bg-2:#f3f0ea;
+  --card:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --rule:#e7e5e4;
+  --accent:#a3e635;
+  --accent-ink:#3f6212;
+  --accent-dim:#f7fee7;
+  --warn:#fbbf24;
+  --warn-dim:#fef3c7;
+  --warn-ink:#78350f;
+  --pos:#22c55e;
+  --neg:#ef4444;
+  --terminal-bg:#1c1917;
+  --terminal-ink:#fafaf9;
+  --terminal-accent:#bef264;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(63,98,18,0.25)}
+a:hover{border-bottom-color:var(--accent-ink)}
+.outer{display:flex;gap:36px;max-width:1160px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header{grid-column:1/-1;padding:32px 0 24px;border-bottom:2px solid var(--ink);margin-bottom:28px;width:100%}
+.pretitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.pretitle .dot{color:var(--accent);font-size:16px;vertical-align:-2px;margin:0 6px}
+h1{font-family:'DM Serif Display',serif;font-size:56px;line-height:1;letter-spacing:-0.015em;font-weight:400;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--accent-ink)}
+.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meta .pill{background:var(--accent-dim);color:var(--accent-ink);padding:4px 10px;border-radius:3px;border:1px solid var(--accent);font-weight:600;letter-spacing:0.8px}
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.toc{width:40px;flex-shrink:0;transition:width 0.2s ease}
+.toc.toc-open{width:188px}
+.toc-sticky{position:sticky;top:24px}
+.toc-toggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;cursor:pointer;color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:15px;padding:0;line-height:1}
+.toc-toggle:hover{background:var(--accent-dim);border-color:var(--accent)}
+.toc-body{display:none;margin-top:10px}
+.toc.toc-open .toc-body{display:block}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);text-transform:uppercase;letter-spacing:0.5px}
+.toc a:hover{color:var(--accent-ink)}
+.toc a .num{color:var(--accent-ink);margin-right:8px;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── TL;DR ───────────────────────────────────────────────────── */
+.tldr{background:var(--accent-dim);border-left:4px solid var(--accent);padding:22px 26px;margin-bottom:44px;border-radius:2px}
+.tldr-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent-ink);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.tldr-text{font-size:16px;line-height:1.65;color:var(--ink)}
+.tldr-text strong{color:var(--accent-ink)}
+
+/* ── Sections ───────────────────────────────────────────────── */
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.section-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent-ink);letter-spacing:1px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;letter-spacing:-0.01em;font-weight:400}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+.skim{background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:3px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;line-height:1.55;margin-bottom:22px;position:relative}
+.skim::before{content:"SKIM";position:absolute;top:-9px;left:14px;background:var(--accent);color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:2px}
+
+p{margin-bottom:14px;color:var(--ink-2)}
+p strong,li strong{color:var(--ink);font-weight:600}
+
+/* Glossary pill row */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill-term{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:7px 14px;font-size:12.5px;display:inline-flex;gap:8px;align-items:center}
+.pill-term b{font-family:'JetBrains Mono',monospace;color:var(--accent-ink);font-weight:700;font-size:11.5px}
+.pill-term span{color:var(--ink-2)}
+
+/* Key takeaway callout */
+.remember{background:var(--bg-2);border-left:3px solid var(--accent-ink);padding:14px 18px;margin-top:20px;font-style:italic;color:var(--ink);border-radius:2px}
+.remember b{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-ink);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Formula block */
+.formula{background:var(--warn-dim);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--warn-ink);margin:14px 0;line-height:1.8;overflow-x:auto}
+.formula b{color:#431407;font-weight:700}
+.formula .note{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Two-col comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp th{background:var(--bg-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink)}
+table.cmp td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+
+/* SVG wrap */
+.svg-wrap{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:18px 0}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.svg-caption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;text-align:center}
+
+/* Practice cards */
+.practice{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+.practice-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:3px;padding:16px 20px;display:flex;gap:16px}
+.practice-card .num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent-ink);line-height:1;font-style:italic;flex-shrink:0}
+.practice-card h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;font-family:'Inter',sans-serif}
+.practice-card p{font-size:13.5px;line-height:1.55;margin:0}
+
+.worked{background:var(--bg-2);border-radius:4px;padding:16px 20px;margin:18px 0;font-size:13.5px;line-height:1.65}
+.worked h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px;font-weight:700}
+.worked table{width:100%;border-collapse:collapse}
+.worked td{padding:4px 0;vertical-align:top}
+.worked td:first-child{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);width:160px;font-size:12px}
+
+.tf-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);letter-spacing:0.3px}
+.tf-note b{color:var(--accent-ink);font-weight:700}
+
+/* Live Tape dark card */
+.tape{background:var(--terminal-bg);color:var(--terminal-ink);border-radius:6px;padding:26px 28px;margin:16px 0}
+.tape-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--terminal-accent);text-transform:uppercase;margin-bottom:14px}
+.tape h4{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:12px;color:var(--terminal-ink)}
+.tape p{color:#d6d3d1;margin-bottom:10px}
+.tape strong,.tape em,.tape b{color:var(--terminal-ink)}
+.tape .nums{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(163,230,53,0.08);border:1px solid rgba(163,230,53,0.25);border-radius:4px;padding:12px 14px;margin:14px 0;color:#ecfccb}
+.tape .nums table{width:100%;border-collapse:collapse}
+.tape .nums td{padding:4px 0;color:#ecfccb}
+.tape .nums td:first-child{color:#a8a29e;width:170px;font-size:11.5px;letter-spacing:0.5px}
+.tape iframe{border-radius:4px;margin:14px 0 10px}
+.tape .read{background:rgba(255,255,255,0.03);border-left:3px solid var(--terminal-accent);padding:12px 16px;margin-top:14px;font-size:14px;color:var(--terminal-ink)}
+.tape .read b{color:var(--terminal-accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Quotes */
+.quote{border-left:4px solid var(--accent);background:var(--accent-dim);padding:16px 22px;margin:14px 0;border-radius:2px}
+.quote p{font-style:italic;font-size:15.5px;color:var(--ink);margin:0}
+.quote .attr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.5px}
+.quote .attr b{color:var(--accent-ink);font-style:normal}
+
+/* Traps */
+.trap{background:var(--warn-dim);border-left:3px solid var(--warn);border-radius:2px;padding:14px 20px;margin:10px 0;display:flex;gap:14px}
+.trap .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--warn-ink);font-style:italic;line-height:1;flex-shrink:0}
+.trap h5{font-size:14.5px;font-weight:700;color:var(--warn-ink);margin-bottom:4px;font-family:'Inter',sans-serif}
+.trap p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.55}
+.trap.anti{background:var(--bg-2);border-left-color:var(--ink)}
+.trap.anti h5{color:var(--ink)}
+
+/* Further Reading */
+.fr{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.fr-item{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.fr-item:last-child{border-bottom:none}
+.fr-type{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.fr-body{font-size:13.5px;color:var(--ink-2)}
+.fr-body a{color:var(--ink);font-weight:600;border-bottom-color:var(--rule)}
+.fr-body span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+
+/* Footer */
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
+.footer .sources{margin-bottom:16px}
+.footer .sources b{color:var(--ink);display:block;margin-bottom:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.footer .sources a{color:var(--muted);border-bottom-color:var(--rule);font-size:11px;display:inline-block;margin-right:12px;line-height:1.8}
+.footer .disc{margin-top:12px;font-style:italic;color:var(--muted);font-size:11px}
+
+/* Mobile */
+@media(max-width:860px){
+  h1{font-size:40px}
+  .section-title{font-size:26px}
+  .outer{flex-direction:column;gap:20px}
+  .toc{width:100%!important;position:static}
+  .toc-toggle{display:none}
+  .toc-sticky{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .toc-body{display:flex!important;gap:8px;overflow-x:auto;margin-top:0}
+  .toc a{white-space:nowrap;padding:5px 12px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;border-bottom:1px solid var(--rule)}
+  .fr-item{grid-template-columns:1fr;gap:3px}
+  .practice-card{flex-direction:column;gap:4px}
+  .practice-card .num{font-size:24px}
+}
+</style>
+<script type="application/json" id="gm-meta">{"headline":"Footprint Charts: the bid and ask inside each candle show who crossed the spread","preview":"BTC is holding just under $60k in extreme fear. A footprint shows whether the bids at $59,100 to $59,200 absorbed the selling or gave way.","tags":["concept","orderflow","BTC"]}</script>
+</head>
+<body>
+
+<div class="outer">
+
+<!-- ── Left TOC ──────────────────────────────────────────── -->
+<aside class="toc" id="toc">
+  <div class="toc-sticky">
+    <button class="toc-toggle" onclick="document.getElementById('toc').classList.toggle('toc-open')" title="Toggle contents">☰</button>
+    <div class="toc-body">
+      <div class="toc-label">Contents</div>
+      <a href="#s01"><span class="num">§01</span>What It Is</a>
+      <a href="#s02"><span class="num">§02</span>Mechanics</a>
+      <a href="#s03"><span class="num">§03</span>Visual</a>
+      <a href="#s04"><span class="num">§04</span>In Practice</a>
+      <a href="#s05"><span class="num">§05</span>Live Tape</a>
+      <a href="#s06"><span class="num">§06</span>Quotes</a>
+      <a href="#s07"><span class="num">§07</span>Common Traps</a>
+      <a href="#s08"><span class="num">§08</span>Further Reading</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main column ───────────────────────────────────────── -->
+<div class="content">
+
+<!-- Header -->
+<header class="header">
+  <div class="pretitle">Alpha <span class="dot">●</span> Trading Concepts <span class="dot">●</span> Daily</div>
+  <h1><em>Alpha</em> — Footprint Charts</h1>
+  <div class="meta">
+    <span>Sunday, 29 November 2026</span>
+    <span>·</span>
+    <span>Sydney, Australia</span>
+    <span>·</span>
+    <span>Issue TBC</span>
+    <span class="pill">11 min read</span>
+  </div>
+</header>
+
+<!-- TL;DR -->
+<div class="tldr">
+  <div class="tldr-label">TL;DR</div>
+  <p class="tldr-text">A <strong>footprint chart</strong> opens each candle into a price ladder showing volume traded at the bid and at the ask on every row, which is the only way to see who was crossing the spread inside a bar. It matters because a normal candle hides aggression, so two identical closes can have very different flow behind them. Practical takeaway: trust <strong>stacked rows at levels that matter</strong> and the bar's close over any single print, and check your platform's column order before you trust a ratio.</p>
+</div>
+
+<section id="s01">
+  <div class="section-header">
+    <div class="section-num">§01</div>
+    <div>
+      <div class="section-title">What It Is</div>
+      <div class="section-sub">Who crossed the spread at each price</div>
+    </div>
+  </div>
+  <div class="skim">A footprint chart is a candle opened into bid and ask volume per price, showing who initiated the trades inside the bar.</div>
+<p>A footprint chart opens every candle into a price ladder and shows how much traded at the bid and how much traded at the ask on each row inside that bar. My position: a regular OHLC bar tells you where price went and nothing about who paid to get it there. The footprint shows which side initiated each trade, and that is the information a candle hides.</p>
+<p>Each row carries two numbers. The bid figure counts volume that hit resting buyers, so it is <strong>aggressive selling</strong>. The ask figure counts volume that lifted resting sellers, so it is <strong>aggressive buying</strong>. Subtract bid from ask and you have <strong>row delta</strong>; sum the rows and you have <strong>bar delta</strong>. The ownership caveat matters: these numbers show who initiated each trade, not who ends up holding the position.</p>
+<p><em>Builds on Absorption (26 Nov 2026): that issue asked whether aggressive flow was being soaked up. A footprint is where you check that per price, rather than at the level of the whole candle.</em></p>
+<div class="pills">
+<div class="pill-term"><b>Bid volume</b><span>Contracts or coins sold into resting buy orders at that price.</span></div>
+<div class="pill-term"><b>Ask volume</b><span>Contracts or coins bought into resting sell orders at that price.</span></div>
+<div class="pill-term"><b>Row delta</b><span>Ask minus bid on a single price row.</span></div>
+<div class="pill-term"><b>Bar delta</b><span>Sum of row deltas across the whole candle.</span></div>
+<div class="pill-term"><b>Stacked imbalance</b><span>Several consecutive rows where one side dominates.</span></div>
+</div>
+<div class="remember"><b>Remember</b> If you only remember one thing: a footprint does not show direction; it shows who was crossing the spread at each price inside the candle, and where that aggression stopped working.</div>
+</section>
+
+<section id="s02">
+  <div class="section-header">
+    <div class="section-num">§02</div>
+    <div>
+      <div class="section-title">Mechanics</div>
+      <div class="section-sub">From prints to rows to stacks</div>
+    </div>
+  </div>
+  <div class="skim">Each price row is split into aggressive selling at the bid and aggressive buying at the ask, and row delta is the difference.</div>
+<p>The mechanic is a simple aggregation. Every print has a price and a side, the platform bins those prints into price rows for the bar, and the rows are then compared against each other. The signal comes from the pattern across rows, not from any single number.</p>
+<ol>
+<li><b>Classify each print.</b> A trade that executes at the best bid is a sell into bids; a trade at the best ask is a buy into offers.</li>
+<li><b>Bin by price row.</b> Within the bar, every print lands on one row, so each row accumulates its own bid and ask totals.</li>
+<li><b>Derive delta and ratio.</b> Compute row delta and the diagonal imbalance ratio, ask against the bid one row below (or the reverse for sellers).</li>
+<li><b>Flag stacks.</b> Three or more consecutive rows with the same dominance is a stacked imbalance. Stacks at the bar extremes are the ones that get traded.</li>
+</ol>
+<div class="formula"><b>Row delta</b> = Ask volume − Bid volume at that price
+<div class="note">Positive means buying aggression won that row; negative means selling aggression did.</div></div>
+<div class="formula"><b>Imbalance ratio</b> = Ask volume ÷ Bid volume (diagonal, one row apart)
+<div class="note">A 3:1 threshold is a common desk convention, not a standard. Set it per instrument and timeframe.</div></div>
+<p>Layouts differ by platform, so check your settings before reading any ratio. The table below shows the three you will meet most often.</p>
+<table class="cmp"><tr><td><b>Layout</b></td><td><b>What each row shows</b></td><td><b>Best for</b></td></tr>
+<tr><td>Bid × Ask</td><td>Two numbers: bid volume left, ask volume right</td><td>Stacked imbalance and absorption reads</td></tr>
+<tr><td>Delta only</td><td>Net ask minus bid per row</td><td>Fast scanning of who won each price</td></tr>
+<tr><td>Total volume</td><td>Combined volume per price, colour-coded</td><td>Finding the bar's high-volume node (POC)</td></tr></table>
+</section>
+
+<section id="s03">
+  <div class="section-header">
+    <div class="section-num">§03</div>
+    <div>
+      <div class="section-title">Visual</div>
+      <div class="section-sub">A footprint ladder, read bottom up</div>
+    </div>
+  </div>
+  <div class="skim">A hypothetical 1H ladder showing ask-stacked rows mid-bar and bid-stacked rows at the low, with a table of what each pattern suggests.</div>
+<div class="svg-wrap"><svg viewBox="0 0 800 420" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace"><rect x="0" y="0" width="800" height="420" fill="#faf8f5"/><text x="392" y="30" font-size="12" text-anchor="end" fill="#ef4444">BID · sold into</text><text x="408" y="30" font-size="12" text-anchor="start" fill="#22c55e">ASK · bought into</text><text x="700" y="30" font-size="12" text-anchor="middle" fill="#78716c">Δ row</text><line x1="400" y1="40" x2="400" y2="336" stroke="#78716c" stroke-width="1"/><text x="20" y="75" font-size="12" fill="#1c1917">59,400</text><rect x="372.0" y="61" width="28.0" height="26" fill="#ef4444" opacity="0.4"/><rect x="400" y="61" width="24.5" height="26" fill="#22c55e" opacity="0.4"/><text x="366.0" y="79" font-size="12" text-anchor="end" fill="#1c1917">40</text><text x="430.5" y="79" font-size="12" text-anchor="start" fill="#1c1917">35</text><text x="700" y="79" font-size="12" text-anchor="middle" fill="#ef4444">-5</text><text x="20" y="115" font-size="12" fill="#1c1917">59,350</text><rect x="363.6" y="101" width="36.4" height="26" fill="#ef4444" opacity="0.4"/><rect x="400" y="101" width="42.7" height="26" fill="#22c55e" opacity="0.4"/><text x="357.6" y="119" font-size="12" text-anchor="end" fill="#1c1917">52</text><text x="448.7" y="119" font-size="12" text-anchor="start" fill="#1c1917">61</text><text x="700" y="119" font-size="12" text-anchor="middle" fill="#22c55e">+9</text><text x="20" y="155" font-size="12" fill="#1c1917">59,300</text><rect x="338.4" y="141" width="61.6" height="26" fill="#ef4444" opacity="0.4"/><rect x="400" y="141" width="119.0" height="26" fill="#22c55e" opacity="0.9"/><text x="332.4" y="159" font-size="12" text-anchor="end" fill="#1c1917">88</text><text x="525.0" y="159" font-size="12" text-anchor="start" fill="#1c1917">170</text><text x="700" y="159" font-size="12" text-anchor="middle" fill="#22c55e">+82</text><text x="20" y="195" font-size="12" fill="#1c1917">59,250</text><rect x="309.0" y="181" width="91.0" height="26" fill="#ef4444" opacity="0.4"/><rect x="400" y="181" width="147.0" height="26" fill="#22c55e" opacity="0.9"/><text x="303.0" y="199" font-size="12" text-anchor="end" fill="#1c1917">130</text><text x="553.0" y="199" font-size="12" text-anchor="start" fill="#1c1917">210</text><text x="700" y="199" font-size="12" text-anchor="middle" fill="#22c55e">+80</text><text x="20" y="235" font-size="12" fill="#1c1917">59,200</text><rect x="218.0" y="221" width="182.0" height="26" fill="#ef4444" opacity="0.9"/><rect x="400" y="221" width="66.5" height="26" fill="#22c55e" opacity="0.4"/><text x="212.0" y="239" font-size="12" text-anchor="end" fill="#1c1917">260</text><text x="472.5" y="239" font-size="12" text-anchor="start" fill="#1c1917">95</text><text x="700" y="239" font-size="12" text-anchor="middle" fill="#ef4444">-165</text><text x="20" y="275" font-size="12" fill="#1c1917">59,150</text><rect x="183.0" y="261" width="217.0" height="26" fill="#ef4444" opacity="0.9"/><rect x="400" y="261" width="42.0" height="26" fill="#22c55e" opacity="0.4"/><text x="177.0" y="279" font-size="12" text-anchor="end" fill="#1c1917">310</text><text x="448.0" y="279" font-size="12" text-anchor="start" fill="#1c1917">60</text><text x="700" y="279" font-size="12" text-anchor="middle" fill="#ef4444">-250</text><text x="20" y="315" font-size="12" fill="#1c1917">59,100</text><rect x="267.0" y="301" width="133.0" height="26" fill="#ef4444" opacity="0.9"/><rect x="400" y="301" width="28.0" height="26" fill="#22c55e" opacity="0.4"/><text x="261.0" y="319" font-size="12" text-anchor="end" fill="#1c1917">190</text><text x="434.0" y="319" font-size="12" text-anchor="start" fill="#1c1917">40</text><text x="700" y="319" font-size="12" text-anchor="middle" fill="#ef4444">-150</text><rect x="20" y="348" width="12" height="12" fill="#22c55e" opacity="0.9"/><text x="40" y="359" font-size="11" fill="#44403c">Ask-stacked rows 59,300–59,250: aggressive buying leaning up</text><rect x="20" y="370" width="12" height="12" fill="#ef4444" opacity="0.9"/><text x="40" y="381" font-size="11" fill="#44403c">Bid-stacked rows 59,200–59,100: sellers hitting resting bids, watch for absorption</text><text x="20" y="404" font-size="11" fill="#78716c">Illustrative contract counts, not a live print. The shape is what matters.</text></svg><div class="svg-caption"><em>Illustrative 1H footprint ladder. Red rows sold into bids; green rows bought into offers. Stacked ask rows in the upper middle show buyers pushing; the bid stack at the lower rows is where sellers were hitting resting size and the question is whether it was absorbed.</em></div></div>
+<p>Read the ladder from the bottom up if you are checking for support, and top down for resistance. The diagram is a hypothetical bar, not a print from the live tape, and its counts are chosen to show the shape. Three things to look for: stacks, the row where volume is heaviest, and whether the delta at the bar's close agrees with where the bar ended.</p>
+<table class="cmp"><tr><td><b>Pattern on the ladder</b></td><td><b>What it suggests</b></td><td><b>Confirm with</b></td></tr>
+<tr><td>Ask-stacked rows mid-bar</td><td>Aggressive buyers working up through offers</td><td>Price holding above those rows on the next bar</td></tr>
+<tr><td>Bid-stacked rows at the low</td><td>Sellers hitting size that did not give way, possible absorption</td><td>Failure to make a new low on the following bar</td></tr>
+<tr><td>Heavy single row with small delta</td><td>Two-sided trade at a price the market is agreeing on</td><td>Revisit on the next test of that price</td></tr>
+<tr><td>Strong delta, weak close</td><td>Aggression that did not carry price</td><td>Next bar's delta and where it closes</td></tr></table>
+</section>
+
+<section id="s04">
+  <div class="section-header">
+    <div class="section-num">§04</div>
+    <div>
+      <div class="section-title">In Practice</div>
+      <div class="section-sub">Stacks, location and the close</div>
+    </div>
+  </div>
+  <div class="skim">Trust stacked rows at a level that matters over a single row, and judge the bar by where it closes.</div>
+<div class="practice">
+<div class="practice-card"><div class="num">1</div><div><h4>Read the stack, not the row</h4><p>One row with a 4:1 ratio is noise on a thin bar. Three or more stacked rows in the same direction, at a level that matters, is the pattern worth acting on.</p></div></div>
+<div class="practice-card"><div class="num">2</div><div><h4>Location decides the meaning</h4><p>A bid stack at a prior swing low says something different from the same stack in mid-range. Pair the footprint with a level you already trust before drawing any conclusion.</p></div></div>
+<div class="practice-card"><div class="num">3</div><div><h4>Judge the bar by its close</h4><p>Strong positive delta that closes at the bar low is aggression that failed to hold. Use the next bar's delta and close to decide whether the failure stands.</p></div></div>
+</div>
+<div class="worked"><h5>Worked example (hypothetical, not a call)</h5>
+<table><tr><td>Setup</td><td>Bid-stacked rows at 59,200 to 59,100 hold; ask-stacked rows above 59,250 keep buying into the open</td></tr>
+<tr><td>Entry</td><td>Limit long at 59,130 after a 1H close back above 59,150</td></tr>
+<tr><td>Stop</td><td>59,060, below the stacked bid zone (risk 70 points)</td></tr>
+<tr><td>Target</td><td>59,400, the prior ask-heavy row (reward 270 points)</td></tr>
+<tr><td>R math</td><td>270 ÷ 70 = 3.86R if filled; invalidates if the stack is cleared on a closing basis</td></tr></table></div>
+<div class="tf-note"><b>Timeframe fit:</b> read the ladder on 1H to 4H bars for BTC perps and execute on 5m to 15m inside a higher-timeframe level. Thin bars on low volume produce noisy ratios, so raise the threshold there.</div>
+</section>
+
+<section id="s05">
+  <div class="section-header">
+    <div class="section-num">§05</div>
+    <div>
+      <div class="section-title">Live Tape</div>
+      <div class="section-sub">BTC under $60k, extreme fear</div>
+    </div>
+  </div>
+  <div class="skim">BTC sits near $59,200 with volume up and Fear and Greed at 10; the footprint at $59,100 to $59,200 decides absorption from breakdown.</div>
+<div class="tape">
+<div class="tape-label">● Live Tape · BTCUSDT.P · 1H · 25–29 NOV 2026</div>
+<h4>BTC sits just under $60k with volume rising and extreme fear at 10.</h4>
+<p>The sampled prints run from <strong>$60,458.70</strong> on the morning of 24 Nov to <strong>$58,564.22</strong> at 6:45 a.m. ET on 25 Nov, then back to around <strong>$59,900</strong> at the UTC close on 27 Nov. A later print of <strong>$59,298</strong> came with volume up about 25 percent, and the latest live reading is <strong>$59,212</strong> at 00:22 UTC on 29 Nov (11:22 a.m. Sydney). The sources give price and volume but not per-price bid and ask volume, so I cannot tell you which rows were stacked. The footprint question for this tape is specific: did the bids near $59,100 to $59,200 absorb the selling or give way?</p>
+<div class="nums"><div style="overflow-x:auto"><table>
+<tr><td>25 Nov, 11:45 UTC (22:45 Sydney): low sampled print</td><td>$58,564.22</td></tr>
+<tr><td>24 Nov reference (prior-day morning)</td><td>$60,458.70</td></tr>
+<tr><td>28 Nov, 00:00 UTC (11:00 Sydney): UTC daily close</td><td>$59,923</td></tr>
+<tr><td>Latest TokenPost print, volume +24.72%</td><td>$59,298</td></tr>
+<tr><td>29 Nov, 00:22 UTC (11:22 Sydney): live</td><td>$59,212 (24h −1.13%, 7d −1.20%)</td></tr>
+<tr><td>Fear &amp; Greed, 28 Nov</td><td>10, extreme fear for about 16 days</td></tr>
+<tr><td>BTC dominance (live)</td><td>57.69%; total market cap 24h −3.57%</td></tr>
+</table></div></div>
+<iframe src="https://s.tradingview.com/widgetembed/?symbol=BINANCE:BTCUSDT.P&interval=60&theme=dark" style="width:100%;height:420px;border:0;" loading="lazy"></iframe>
+<div class="read"><b>Read</b> Spot ETF outflows for an eighth straight session and a 16-day fear reading point to sellers in control of the tape, yet the price is holding near $59k rather than cascading. The footprint on the $59,100 to $59,200 rows is where that either shows absorption or doesn't; check it before reading the bounce as demand.</div>
+</div>
+</section>
+
+<section id="s06">
+  <div class="section-header">
+    <div class="section-num">§06</div>
+    <div>
+      <div class="section-title">Quotes</div>
+      <div class="section-sub">Auction theory and the vendor view</div>
+    </div>
+  </div>
+  <div class="skim">Dalton's auction framework explains why per-price volume matters, and a vendor guide sets out the layouts you will see on screen.</div>
+<div class="quote"><p>“[paraphrased] Market Profile treats price as an auction: value forms where trade is accepted, and moves outside that area are tested rather than assumed.”</p><div class="attr"><b>James F. Dalton, Robert B. Dalton and Eric T. Jones</b> · <i>Markets in Profile</i> (Wiley) · 2007 · <a href="https://www.amazon.com/Markets-Profile-Profiting-Auction-Process-ebook/dp/B008L03WWE">book listing</a></div></div>
+<div class="quote"><p>“[paraphrased] A footprint is a ladder of prices where each row shows volume traded at the bid and at the ask, and delta is the difference.”</p><div class="attr"><b>Ironbeam</b> · “Footprint Charts Explained” guide · current · <a href="https://www.ironbeam.com/futures-footprint-charts/">link</a></div></div>
+<p><em>Note: no verbatim current-trader quote was retrieved in this run. The second block paraphrases a vendor guide, not a trader, and should be swapped for a verified trader quote on review.</em></p>
+</section>
+
+<section id="s07">
+  <div class="section-header">
+    <div class="section-num">§07</div>
+    <div>
+      <div class="section-title">Common Traps</div>
+      <div class="section-sub">Where footprints mislead</div>
+    </div>
+  </div>
+  <div class="skim">Treating ownership as direction: delta shows who initiated each trade, not who ends up holding the position.</div>
+<div class="trap"><div class="num">1</div><div><h5>Reading one row as a signal</h5><p>A single row with a big ratio is common on thin bars. Require stacking and a level that matters before you act on it.</p></div></div><div class="trap"><div class="num">2</div><div><h5>Treating ownership as direction</h5><p>Delta says who crossed the spread, not who holds the position. A buy-heavy bar can still close lower if passive sellers were absorbing that buying.</p></div></div><div class="trap"><div class="num">3</div><div><h5>Mixing platform layouts</h5><p>Some platforms put bid left and ask right; others show total volume or delta only. Check the column order and the imbalance settings before comparing reads across charts.</p></div></div><div class="trap"><div class="num">4</div><div><h5>Reading footprint on thin volume</h5><p>Low-volume bars produce unstable ratios. Raise the threshold or step up a timeframe until the bar has real size behind it.</p></div></div><div class="trap anti"><div class="num">×</div><div><h5>Overhyped: footprint as a stand-alone edge</h5><p>A footprint repackages time-and-sales into a grid. It is a lens, not a system. The edge comes from where you read it and what you do with the result, not from the colours on the chart.</p></div></div>
+</section>
+
+<section id="s08">
+  <div class="section-header">
+    <div class="section-num">§08</div>
+    <div>
+      <div class="section-title">Further Reading</div>
+      <div class="section-sub">Layouts, auction theory, practice</div>
+    </div>
+  </div>
+  <div class="skim">The Ironbeam and SciChart references for layouts, and Dalton's book for the auction logic behind the ladder.</div>
+<div class="fr">
+<div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://www.ironbeam.com/futures-footprint-charts/">Footprint Charts Explained: How to Read Bid, Ask, Delta, and Imbalances</a><span>Ironbeam's walkthrough of bar and row reads, with worked numbers. Seen in search results; not WebFetch-verified this run.</span></div></div>
+<div class="fr-item"><div class="fr-type">Guide</div><div class="fr-body"><a href="https://www.scichart.com/documentation/js/current/learn/chart-types/cartesian/footprint-chart/">Footprint Chart documentation</a><span>Vendor reference on bid-left and ask-right layouts and the common footprint variants. Seen in search results; not WebFetch-verified this run.</span></div></div>
+<div class="fr-item"><div class="fr-type">Book</div><div class="fr-body"><a href="https://www.amazon.com/Markets-Profile-Profiting-Auction-Process-ebook/dp/B008L03WWE">Markets in Profile: Profiting from the Auction Process</a><span>Dalton, Dalton and Jones on the auction framework that makes per-price volume meaningful. Listing only; no chapter fetched.</span></div></div>
+</div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+<div class="sources"><b>Sources</b><a href="https://www.ironbeam.com/futures-footprint-charts/">Ironbeam: Footprint Charts Explained</a> <a href="https://www.scichart.com/documentation/js/current/learn/chart-types/cartesian/footprint-chart/">SciChart: Footprint Chart</a> <a href="https://fortune.com/article/price-of-bitcoin-11-25-2026/">Fortune: BTC price 25 Nov 2026</a> <a href="https://thecryptodesk.substack.com/p/the-crypto-desk-saturday-28-november">The Crypto Desk, 28 Nov 2026</a> <a href="https://www.tokenpost.com/news/investing/64167">TokenPost: BTC below $60,000</a> <a href="https://cryptobriefing.com/coinmarketcap-fear-greed-index-extreme-fear-10/">CryptoBriefing: Fear &amp; Greed at 10</a></div>
+  <div>Alpha · Issue TBC · Sunday, 29 November 2026 · Sydney · NGM Capital</div>
+  <div class="disc">Education, not advice. Trade your own system.</div>
+</div>
+
+</div><!-- end .content -->
+</div><!-- end .outer -->
+
+<div style="font-family:sans-serif;font-size:12px;padding:10px 16px;background:#0A1628;text-align:center;"><a href="../../index.html" style="color:#8BA4C0;text-decoration:none;">&#8592; All Briefings</a> <span style="color:#a3e635;font-weight:600;"> &middot; Alpha</span></div>
+</body>
+</html>
