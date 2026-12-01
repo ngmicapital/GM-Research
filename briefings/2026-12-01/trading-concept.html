@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha — Liquidity Voids | Tuesday, 1 December 2026</title>
+<meta property="og:description" content="Liquidity voids (air pockets): where the book holds almost no size and one aggressive order skips several prices. Treat them as danger zones, not signals.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#faf8f5;
+  --bg-2:#f3f0ea;
+  --card:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --rule:#e7e5e4;
+  --accent:#a3e635;
+  --accent-ink:#3f6212;
+  --accent-dim:#f7fee7;
+  --warn:#fbbf24;
+  --warn-dim:#fef3c7;
+  --warn-ink:#78350f;
+  --pos:#22c55e;
+  --neg:#ef4444;
+  --terminal-bg:#1c1917;
+  --terminal-ink:#fafaf9;
+  --terminal-accent:#bef264;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(63,98,18,0.25)}
+a:hover{border-bottom-color:var(--accent-ink)}
+.outer{display:flex;gap:36px;max-width:1160px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header{grid-column:1/-1;padding:32px 0 24px;border-bottom:2px solid var(--ink);margin-bottom:28px;width:100%}
+.pretitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.pretitle .dot{color:var(--accent);font-size:16px;vertical-align:-2px;margin:0 6px}
+h1{font-family:'DM Serif Display',serif;font-size:56px;line-height:1;letter-spacing:-0.015em;font-weight:400;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--accent-ink)}
+.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meta .pill{background:var(--accent-dim);color:var(--accent-ink);padding:4px 10px;border-radius:3px;border:1px solid var(--accent);font-weight:600;letter-spacing:0.8px}
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.toc{width:40px;flex-shrink:0;transition:width 0.2s ease}
+.toc.toc-open{width:188px}
+.toc-sticky{position:sticky;top:24px}
+.toc-toggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;cursor:pointer;color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:15px;padding:0;line-height:1}
+.toc-toggle:hover{background:var(--accent-dim);border-color:var(--accent)}
+.toc-body{display:none;margin-top:10px}
+.toc.toc-open .toc-body{display:block}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);text-transform:uppercase;letter-spacing:0.5px}
+.toc a:hover{color:var(--accent-ink)}
+.toc a .num{color:var(--accent-ink);margin-right:8px;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── TL;DR ───────────────────────────────────────────────────── */
+.tldr{background:var(--accent-dim);border-left:4px solid var(--accent);padding:22px 26px;margin-bottom:44px;border-radius:2px}
+.tldr-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent-ink);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.tldr-text{font-size:16px;line-height:1.65;color:var(--ink)}
+.tldr-text strong{color:var(--accent-ink)}
+
+/* ── Sections ───────────────────────────────────────────────── */
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.section-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent-ink);letter-spacing:1px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;letter-spacing:-0.01em;font-weight:400}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+.skim{background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:3px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;line-height:1.55;margin-bottom:22px;position:relative}
+.skim::before{content:"SKIM";position:absolute;top:-9px;left:14px;background:var(--accent);color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:2px}
+
+p{margin-bottom:14px;color:var(--ink-2)}
+p strong,li strong{color:var(--ink);font-weight:600}
+
+/* Glossary pill row */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill-term{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:7px 14px;font-size:12.5px;display:inline-flex;gap:8px;align-items:center}
+.pill-term b{font-family:'JetBrains Mono',monospace;color:var(--accent-ink);font-weight:700;font-size:11.5px}
+.pill-term span{color:var(--ink-2)}
+
+/* Key takeaway callout */
+.remember{background:var(--bg-2);border-left:3px solid var(--accent-ink);padding:14px 18px;margin-top:20px;font-style:italic;color:var(--ink);border-radius:2px}
+.remember b{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-ink);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Formula block */
+.formula{background:var(--warn-dim);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--warn-ink);margin:14px 0;line-height:1.8;overflow-x:auto}
+.formula b{color:#431407;font-weight:700}
+.formula .note{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Two-col comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp th{background:var(--bg-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink)}
+table.cmp td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+
+/* SVG wrap */
+.svg-wrap{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:18px 0}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.svg-caption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;text-align:center}
+
+/* Practice cards */
+.practice{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+.practice-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:3px;padding:16px 20px;display:flex;gap:16px}
+.practice-card .num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent-ink);line-height:1;font-style:italic;flex-shrink:0}
+.practice-card h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;font-family:'Inter',sans-serif}
+.practice-card p{font-size:13.5px;line-height:1.55;margin:0}
+
+.worked{background:var(--bg-2);border-radius:4px;padding:16px 20px;margin:18px 0;font-size:13.5px;line-height:1.65}
+.worked h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px;font-weight:700}
+.worked table{width:100%;border-collapse:collapse}
+.worked td{padding:4px 0;vertical-align:top}
+.worked td:first-child{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);width:160px;font-size:12px}
+
+.tf-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);letter-spacing:0.3px}
+.tf-note b{color:var(--accent-ink);font-weight:700}
+
+/* Live Tape dark card */
+.tape{background:var(--terminal-bg);color:var(--terminal-ink);border-radius:6px;padding:26px 28px;margin:16px 0}
+.tape-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--terminal-accent);text-transform:uppercase;margin-bottom:14px}
+.tape h4{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:12px;color:var(--terminal-ink)}
+.tape p{color:#d6d3d1;margin-bottom:10px}
+.tape strong,.tape em,.tape b{color:var(--terminal-ink)}
+.tape .nums{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(163,230,53,0.08);border:1px solid rgba(163,230,53,0.25);border-radius:4px;padding:12px 14px;margin:14px 0;color:#ecfccb}
+.tape .nums table{width:100%;border-collapse:collapse}
+.tape .nums td{padding:4px 0;color:#ecfccb}
+.tape .nums td:first-child{color:#a8a29e;width:170px;font-size:11.5px;letter-spacing:0.5px}
+.tape iframe{border-radius:4px;margin:14px 0 10px}
+.tape .read{background:rgba(255,255,255,0.03);border-left:3px solid var(--terminal-accent);padding:12px 16px;margin-top:14px;font-size:14px;color:var(--terminal-ink)}
+.tape .read b{color:var(--terminal-accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Quotes */
+.quote{border-left:4px solid var(--accent);background:var(--accent-dim);padding:16px 22px;margin:14px 0;border-radius:2px}
+.quote p{font-style:italic;font-size:15.5px;color:var(--ink);margin:0}
+.quote .attr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.5px}
+.quote .attr b{color:var(--accent-ink);font-style:normal}
+
+/* Traps */
+.trap{background:var(--warn-dim);border-left:3px solid var(--warn);border-radius:2px;padding:14px 20px;margin:10px 0;display:flex;gap:14px}
+.trap .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--warn-ink);font-style:italic;line-height:1;flex-shrink:0}
+.trap h5{font-size:14.5px;font-weight:700;color:var(--warn-ink);margin-bottom:4px;font-family:'Inter',sans-serif}
+.trap p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.55}
+.trap.anti{background:var(--bg-2);border-left-color:var(--ink)}
+.trap.anti h5{color:var(--ink)}
+
+/* Further Reading */
+.fr{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.fr-item{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.fr-item:last-child{border-bottom:none}
+.fr-type{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.fr-body{font-size:13.5px;color:var(--ink-2)}
+.fr-body a{color:var(--ink);font-weight:600;border-bottom-color:var(--rule)}
+.fr-body span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+
+/* Footer */
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
+.footer .sources{margin-bottom:16px}
+.footer .sources b{color:var(--ink);display:block;margin-bottom:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.footer .sources a{color:var(--muted);border-bottom-color:var(--rule);font-size:11px;display:inline-block;margin-right:12px;line-height:1.8}
+.footer .disc{margin-top:12px;font-style:italic;color:var(--muted);font-size:11px}
+
+/* Mobile */
+@media(max-width:860px){
+  h1{font-size:40px}
+  .section-title{font-size:26px}
+  .outer{flex-direction:column;gap:20px}
+  .toc{width:100%!important;position:static}
+  .toc-toggle{display:none}
+  .toc-sticky{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .toc-body{display:flex!important;gap:8px;overflow-x:auto;margin-top:0}
+  .toc a{white-space:nowrap;padding:5px 12px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;border-bottom:1px solid var(--rule)}
+  .fr-item{grid-template-columns:1fr;gap:3px}
+  .practice-card{flex-direction:column;gap:4px}
+  .practice-card .num{font-size:24px}
+}
+</style>
+<script type="application/json" id="gm-meta">{"headline":"Liquidity Voids: where the book is empty and price runs straight through","preview":"An air pocket is a band of the order book with almost no resting size, so one aggressive order can skip several prices. Treat it as a danger zone and wait for the retest.","tags":["concept","orderflow","BTC"]}</script>
+</head>
+<body>
+
+<div class="outer">
+
+<!-- ── Left TOC ──────────────────────────────────────────── -->
+<aside class="toc" id="toc">
+  <div class="toc-sticky">
+    <button class="toc-toggle" onclick="document.getElementById('toc').classList.toggle('toc-open')" title="Toggle contents">☰</button>
+    <div class="toc-body">
+      <div class="toc-label">Contents</div>
+      <a href="#s01"><span class="num">§01</span>What It Is</a>
+      <a href="#s02"><span class="num">§02</span>Mechanics</a>
+      <a href="#s03"><span class="num">§03</span>Visual</a>
+      <a href="#s04"><span class="num">§04</span>In Practice</a>
+      <a href="#s05"><span class="num">§05</span>Live Tape</a>
+      <a href="#s06"><span class="num">§06</span>Quotes</a>
+      <a href="#s07"><span class="num">§07</span>Common Traps</a>
+      <a href="#s08"><span class="num">§08</span>Further Reading</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main column ───────────────────────────────────────── -->
+<div class="content">
+
+<!-- Header -->
+<header class="header">
+  <div class="pretitle">Alpha <span class="dot">●</span> Trading Concepts <span class="dot">●</span> Daily</div>
+  <h1><em>Alpha</em> — Liquidity Voids</h1>
+  <div class="meta">
+    <span>Tuesday, 1 December 2026</span>
+    <span>·</span>
+    <span>Sydney, Australia</span>
+    <span>·</span>
+    <span>Issue AUTO-COUNT</span>
+    <span class="pill">11 min read</span>
+  </div>
+</header>
+
+<!-- TL;DR -->
+<div class="tldr">
+  <div class="tldr-label">TL;DR</div>
+  <p class="tldr-text"><strong>Liquidity voids</strong> (air pockets) are stretches of the order book with almost no resting size, so a single aggressive order can skip several price levels at once. They matter because price does not cross a void gradually; it jumps, and stops fill far from their intended price. The practical rule is to treat a void as a caution zone and to wait for the retest of its edge rather than chase the first print through it.</p>
+</div>
+
+<section id="s01">
+  <div class="section-header">
+    <div class="section-num">§01</div>
+    <div>
+      <div class="section-title">What It Is</div>
+      <div class="section-sub">A band of the book with almost nothing in it</div>
+    </div>
+  </div>
+  <div class="skim">A liquidity void is a price band where the book holds almost no resting orders, so trades pass through it with little friction.</div>
+<p><em>Builds on Passive vs Aggressive Flow (2026-11-27) and Spoofing &amp; Iceberg Orders (2026-11-30). Those issues covered who rests and who crosses, and why visible size is not always real size. This one covers the empty space that results when the resting size is not there.</em></p><p>A liquidity void is a stretch of the order book where resting size is so thin that a market order does not slow down. It is the empty complement to absorption. Where absorption tells you a level is defended by size, a void tells you nothing is there to defend it, so price can move several ticks on a single aggressive print.</p><p>The void is a property of the book at a moment in time, not of the chart. Candles only show the aftermath: a fast move with long bodies and little overlap. Many traders call this an <strong>air pocket</strong>, but the chart is a record of trades that already happened, while the ladder shows why they skipped. Voids open when liquidity providers pull quotes, when a sweep clears a level, or when participation drops off in thin sessions.</p><p>For a Wyckoff reader the useful question is not whether the void is bullish or bearish. It is what the void does to the next test. A void that gets swept through and then retested on volume tells you the market has found a new value area. A void that gets swept through and left behind tells you the market was never interested at that price.</p><div class="pills"><div class="pill-term"><b>Air pocket</b><span>A price band with almost no resting size, so trades jump through it.</span></div><div class="pill-term"><b>Resting liquidity</b><span>Limit orders parked in the book that a market order must consume.</span></div><div class="pill-term"><b>Sweep</b><span>An aggressive order that clears several levels in one move.</span></div><div class="pill-term"><b>Top of book</b><span>The best bid and best ask, the first levels any order meets.</span></div></div><div class="remember"><b>Remember</b> If you only remember one thing: a void is a place where the book stops protecting price, so the first print through it marks the start of a move that still has to prove itself on the far side.</div>
+</section>
+
+<section id="s02">
+  <div class="section-header">
+    <div class="section-num">§02</div>
+    <div>
+      <div class="section-title">Mechanics</div>
+      <div class="section-sub">How one sweep turns thin depth into a jump</div>
+    </div>
+  </div>
+  <div class="skim">Aggressive market orders consume the thin levels one by one, and price jumps to the next level that still holds size.</div>
+<p>The mechanic runs in three steps, and each one can be read on the ladder. First, resting size is pulled, or never posted, across a band of prices. Second, an aggressive order arrives and consumes the top levels. Third, the book refills at the next level that holds size, and price settles there.</p><p>The distance of the jump is set by the thinness of the band, not by the size of the order. A small market sell into an empty ladder can move price further than a large sell into a deep one. That is why stops fill far from intent inside voids: a stop becomes a market order, and its fill comes from the next level that still has size.</p><div class="formula"><b>Slippage through a void</b> ≈ Σ (levels crossed × tick size) for the portion of the order not covered at the top level <div class="note">Illustrative. The average fill is the size-weighted price across every level the order consumes. The gap between the quote and that average is the cost of the thin band.</div></div><div class="formula"><b>Void depth</b> = cumulative size from the best price to the next level where size ≥ threshold <div class="note">Set the threshold near 10% of your typical order size. A void is a band where cumulative size stays below that threshold for several consecutive ticks.</div></div><p>A thin-book void is not the same thing as a gap on the chart, and it is not the same as a quiet session. The table below separates the three so you do not mix up the evidence.</p><table class="cmp"><tr><th>Feature</th><th>Liquidity void</th><th>Chart gap</th></tr><tr><td>Where it lives</td><td>Inside the order book, at one moment</td><td>Between two bars on the chart</td></tr><tr><td>Typical cause</td><td>Quotes pulled, a sweep cleared levels, a thin session</td><td>Price moved while the market was shut or between bars</td></tr><tr><td>What shows it</td><td>The ladder shows few or no orders in a band</td><td>An open beyond the prior high or below the prior low</td></tr></table>
+</section>
+
+<section id="s03">
+  <div class="section-header">
+    <div class="section-num">§03</div>
+    <div>
+      <div class="section-title">Visual</div>
+      <div class="section-sub">A LADDER WITH AN AIR POCKET AND A SELL SWEEP</div>
+    </div>
+  </div>
+  <div class="skim">The ladder shows a thin amber band between 60,100 and 59,800 with size on both sides, and a sell sweep that skips through it.</div>
+<div class="svg-wrap"><svg viewBox="0 0 800 420" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="800" height="420" fill="#faf8f5"/><text x="300" y="18" font-size="12" fill="#22c55e" text-anchor="end" font-family="JetBrains Mono, monospace">BID size (resting)</text><text x="400" y="18" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">PRICE</text><text x="500" y="18" font-size="12" fill="#ef4444" font-family="JetBrains Mono, monospace">ASK size (resting)</text><rect x="200" y="136" width="400" height="140" fill="#fbbf24" fill-opacity="0.18" stroke="#fbbf24" stroke-dasharray="4 3"/><text x="400" y="132" font-size="11" fill="#78350f" text-anchor="middle" font-family="JetBrains Mono, monospace">AIR POCKET 60,100 to 59,800</text><text x="400" y="44" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">60,400</text><text x="400" y="80" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">60,300</text><text x="400" y="116" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">60,200</text><text x="400" y="152" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">60,100</text><text x="400" y="188" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">60,000</text><text x="400" y="224" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">59,900</text><text x="400" y="260" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">59,800</text><text x="400" y="296" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">59,700</text><text x="400" y="332" font-size="12" fill="#1c1917" text-anchor="middle" font-family="JetBrains Mono, monospace">59,600</text><rect x="440" y="28" width="80" height="24" fill="#ef4444"/><text x="524" y="44" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">40</text><rect x="440" y="64" width="110" height="24" fill="#ef4444"/><text x="554" y="80" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">55</text><rect x="440" y="100" width="140" height="24" fill="#ef4444"/><text x="584" y="116" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">70</text><rect x="440" y="136" width="24" height="24" fill="#ef4444"/><text x="468" y="152" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">12</text><rect x="440" y="172" width="16" height="24" fill="#ef4444"/><text x="460" y="188" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">8</text><rect x="440" y="208" width="12" height="24" fill="#ef4444"/><text x="456" y="224" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">6</text><rect x="440" y="244" width="10" height="24" fill="#ef4444"/><text x="454" y="260" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">5</text><rect x="440" y="280" width="60" height="24" fill="#ef4444"/><text x="504" y="296" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">30</text><rect x="440" y="316" width="90" height="24" fill="#ef4444"/><text x="534" y="332" font-size="10" fill="#44403c" font-family="JetBrains Mono, monospace">45</text><rect x="340" y="100" width="20" height="24" fill="#22c55e"/><text x="336" y="116" font-size="10" fill="#44403c" text-anchor="end" font-family="JetBrains Mono, monospace">10</text><rect x="342" y="136" width="18" height="24" fill="#22c55e"/><text x="338" y="152" font-size="10" fill="#44403c" text-anchor="end" font-family="JetBrains Mono, monospace">9</text><rect x="300" y="172" width="60" height="24" fill="#22c55e"/><text x="296" y="188" font-size="10" fill="#44403c" text-anchor="end" font-family="JetBrains Mono, monospace">30</text><rect x="352" y="208" width="8" height="24" fill="#22c55e"/><text x="348" y="224" font-size="10" fill="#44403c" text-anchor="end" font-family="JetBrains Mono, monospace">4</text><rect x="354" y="244" width="6" height="24" fill="#22c55e"/><text x="350" y="260" font-size="10" fill="#44403c" text-anchor="end" font-family="JetBrains Mono, monospace">3</text><rect x="240" y="280" width="120" height="24" fill="#22c55e"/><text x="236" y="296" font-size="10" fill="#44403c" text-anchor="end" font-family="JetBrains Mono, monospace">60</text><rect x="210" y="316" width="150" height="24" fill="#22c55e"/><text x="206" y="332" font-size="10" fill="#44403c" text-anchor="end" font-family="JetBrains Mono, monospace">75</text><line x1="720" y1="40" x2="720" y2="298" stroke="#ef4444" stroke-width="3"/><polygon points="712,292 728,292 720,310" fill="#ef4444"/><text x="720" y="26" font-size="11" fill="#ef4444" text-anchor="middle" font-family="JetBrains Mono, monospace">sell sweep</text><text x="400" y="392" font-size="11" fill="#78716c" text-anchor="middle" font-family="Inter, sans-serif">Illustrative ladder, not a live snapshot. Bar length = size in units.</text></svg><div class="svg-caption"><em>Green bars are resting bids, red bars resting asks. The amber band is the air pocket, where both sides are thin. The red arrow is a sell sweep that skips the band and stops where size returns.</em></div></div><p>Read the diagram from the centre outward. The ask stack above the quote is heavy, so buyers meet resistance there. Below the quote the bids are light through the amber band, which means a seller has nothing to hit between 60,100 and 59,800 except a few small orders. The sweep does not need size to move price; it needs only that the next level with size is far away.</p><table><tr><th>Band</th><th>Bid side</th><th>Ask side</th><th>What a sell sweep does</th></tr><tr><td>60,400 to 60,200</td><td>Thin: 0 to 10 units</td><td>Heavy: 40 to 70 units</td><td>Acts as a ceiling; sells stall here</td></tr><tr><td>60,100 to 59,800 (air pocket)</td><td>Thin: 3 to 30 units</td><td>Thin: 5 to 12 units</td><td>Sells skip several prices in one move</td></tr><tr><td>59,700 to 59,600</td><td>Heavy: 60 to 75 units</td><td>Moderate: 30 to 45 units</td><td>Bids refill; price stops falling</td></tr></table>
+</section>
+
+<section id="s04">
+  <div class="section-header">
+    <div class="section-num">§04</div>
+    <div>
+      <div class="section-title">In Practice</div>
+      <div class="section-sub">MARK THE BAND, WAIT FOR THE RETEST, SIZE FOR THE SKIP</div>
+    </div>
+  </div>
+  <div class="skim">Treat a void as a danger zone, not a signal: direction comes from what price does after it leaves the band.</div>
+<div class="practice"><div class="practice-card"><div class="num">1</div><div><h4>Mark the band before the move</h4><p>Scan the ladder for bands where cumulative size stays thin across several ticks on both sides. Mark the band edges, because those are the levels where a sweep usually starts and where the book begins to refill.</p></div></div><div class="practice-card"><div class="num">2</div><div><h4>Do not chase the first print</h4><p>The first aggressive order through a void often overshoots the level it was aiming for. Wait for the book to refill at the far edge, or for price to retest the band edge, before you commit size.</p></div></div><div class="practice-card"><div class="num">3</div><div><h4>Size for the skip</h4><p>Assume any stop inside or beneath a void fills at the next level with size, not at the stop price. Size the position so that the realistic fill still leaves the risk you planned.</p></div></div><div class="practice-card"><div class="num">4</div><div><h4>Read what the void leaves behind</h4><p>A void that price leaves behind, with volume building on the far side, marks a change of value. A void that price falls back into is a failed break, and the trade thesis should be closed rather than averaged.</p></div></div></div><div class="worked"><h5>Worked example (illustrative, not a recommendation)</h5><table><tr><th>Item</th><th>Level</th><th>Note</th></tr><tr><td>Entry</td><td>59,700</td><td>Bid refill after the sweep through the band</td></tr><tr><td>Stop</td><td>59,550</td><td>Beneath the 59,600 bid shelf, so a stop does not sit inside the thin band</td></tr><tr><td>Target</td><td>60,100</td><td>Top edge of the air pocket, where the ask stack resumes</td></tr><tr><td>Risk</td><td>150 points</td><td>Entry minus stop</td></tr><tr><td>Reward</td><td>400 points</td><td>Target minus entry</td></tr><tr><td>R multiple</td><td>2.7R</td><td>400 divided by 150</td></tr></table><p>If the 59,600 shelf fails, the stop fills at whatever the next level with size happens to be, so the realised loss can exceed 150 points. Size accordingly.</p></div><div class="tf-note"><b>Timeframe fit:</b> read the void on the 1m to 15m ladder and footprint to see the skip, then use 1H to 4H to decide whether the band is a value shift or a failed break.</div>
+</section>
+
+<section id="s05">
+  <div class="section-header">
+    <div class="section-num">§05</div>
+    <div>
+      <div class="section-title">Live Tape</div>
+      <div class="section-sub">LIQUIDATION SWINGS ON 30 NOV, 57.8K TO 60.5K</div>
+    </div>
+  </div>
+  <div class="skim">BTC's 30 Nov range ran from about 57,800 to 60,465 on liquidation-driven swings, the kind of session where thin bands decide where price stops.</div>
+<div class="tape"><div class="tape-label">● Live Tape · BTCUSDT.P · 4H · 30 Nov to 1 Dec 2026</div><h4>A two-way liquidation session carried BTC from a 57,814 daily low to a 60,465 daily high.</h4><p>On Monday 30 November (UTC), <strong>BTC printed a daily low of 57,814.59 and a high of 60,465.05</strong>, closing at 58,835.94 on Yahoo's daily series. Intraday reporting from KuCoin describes a dip to <strong>58,240</strong> around 6 PM, a reclaim of 60,000, and a rejection at <strong>61,000</strong> around 2 AM. That 61,000 print sits above the daily high in the Yahoo series, so the two sources differ on the top of the range [Sources differ]. KuCoin attributes the afternoon decline to long liquidations and the evening rally to short liquidations; its times are as printed, with no timezone stated.</p><p>WiseVoter tallied <strong>$199.8M</strong> of crypto liquidations over the 24 hours to 7:03 PM ET on 30 November, with <strong>$72.3M</strong> in BTC. Aggregate futures open interest stood at <strong>$102.82B</strong>, down 1.23% over 24 hours, per the Au79 morning note. The live block at 09:00 UTC on 1 December (20:00 AEDT) shows BTC at 60,875, up 2.29% over 24 hours, with the Fear and Greed reading in Extreme Fear.</p><div class="nums"><div style="overflow-x:auto"><table><tr><td>Daily range, 30 Nov (UTC)</td><td>57,814.59 low · 60,465.05 high · close 58,835.94</td></tr><tr><td>Liquidations, 24h to 7:03 PM ET 30 Nov</td><td>$199.8M total · BTC $72.3M</td></tr><tr><td>Intraday dip (KuCoin)</td><td>58,240 around 6 PM · 58,900 lost at 4 PM</td></tr><tr><td>Intraday high rejected (KuCoin)</td><td>61,000 around 2 AM</td></tr><tr><td>Aggregate futures OI, Mon morning</td><td>$102.82B · down 1.23% over 24h</td></tr><tr><td>Live: 09:00 UTC 1 Dec (20:00 AEDT)</td><td>BTC 60,875 · +2.29% 24h · ETH 1,701.65</td></tr></table></div></div><iframe src="https://s.tradingview.com/widgetembed/?symbol=BINANCE:BTCUSDT.P&interval=240&theme=dark" style="width:100%;height:420px;border:0;" loading="lazy"></iframe><div class="read"><b>Read</b> Sources do not report book depth for this session, so any void reading here is [Analyst Opinion]: thin bands below 60,000 after forced selling would let the same swings print through levels, and the ladder on your own feed is what confirms it.</div></div>
+</section>
+
+<section id="s06">
+  <div class="section-header">
+    <div class="section-num">§06</div>
+    <div>
+      <div class="section-title">Quotes</div>
+      <div class="section-sub">CLASSIC TAPE READING AND A VENDOR DESK</div>
+    </div>
+  </div>
+  <div class="skim">A Wyckoff-style effort-versus-result rule and a vendor trading desk that treats thin books as danger zones.</div>
+<div class="quote"><p>“[paraphrased] Judge each move by the effort behind it and the result it produces. When heavy trading fails to move price, the market is showing you where supply or demand sits.”</p><div class="attr"><b>Richard D. Wyckoff</b> · Wyckoff method writings, early 20th century · <a href="https://www.investopedia.com/terms/w/wyckoff-method.asp">Investopedia overview</a></div></div><div class="quote"><p>“Air pockets aren’t bullish or bearish by themselves!”</p><div class="attr"><b>Bookmap trading desk</b> · Blog article on air pockets (vendor, not a named trader) · undated · <a href="https://bookmap.com/blog/what-happens-when-book-liquidity-disappears-how-to-trade-air-pockets">Bookmap</a></div></div>
+</section>
+
+<section id="s07">
+  <div class="section-header">
+    <div class="section-num">§07</div>
+    <div>
+      <div class="section-title">Common Traps</div>
+      <div class="section-sub">THE GAP IS A SNAPSHOT, AND THE SKIP IS EXPENSIVE</div>
+    </div>
+  </div>
+  <div class="skim">Assuming a visible gap is a permanent hole, when the size may have been posted and pulled within milliseconds.</div>
+<div class="trap"><div class="num">1</div><div><h5>Reading a visible gap as a permanent hole</h5><p>A gap on one snapshot of the ladder is only a gap at that instant, because size can be posted and pulled within milliseconds. Confirm the band across several refreshes and against the tape before you treat it as empty. This ties to the <em>Spoofing &amp; Iceberg Orders</em> issue from 30 November.</p></div></div><div class="trap"><div class="num">2</div><div><h5>Chasing the first print through the band</h5><p>The first aggressive order through a void often overshoots. Wait for the far edge to hold on a retest, and treat a close back inside the band as a failed break.</p></div></div><div class="trap"><div class="num">3</div><div><h5>Placing stops inside the thin band</h5><p>A stop inside a void fills at the next level with size, which can be well beyond the stop price. Place the stop beneath the shelf that holds, and size the position to the realistic fill.</p></div></div><div class="trap anti"><div class="num">4</div><div><h5>Overhyped: air pockets as a standalone edge</h5><p>Much of the online material treats void trading as a setup in itself. The sources I read mostly describe the condition and warn about it, and none supplies a tested win rate. Treat a void as a description of thin conditions that tells you where price may skip, not as an edge on its own.</p></div></div>
+</section>
+
+<section id="s08">
+  <div class="section-header">
+    <div class="section-num">§08</div>
+    <div>
+      <div class="section-title">Further Reading</div>
+      <div class="section-sub">BOOK MECHANICS AND WHERE TO READ MORE</div>
+    </div>
+  </div>
+  <div class="skim">Bookmap's air pocket article and the Investopedia order book entry, both linked below.</div>
+<div class="fr"><div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://bookmap.com/blog/what-happens-when-book-liquidity-disappears-how-to-trade-air-pockets">What Happens When Book Liquidity Disappears? How to Trade Air Pockets</a><span>Bookmap's piece on how voids form and why they behave as danger zones. Fetched and verified for this issue.</span></div></div><div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://bookmap.com/blog/volatility-days-and-liquidity-behavior-how-to-read-market-chaos-through-order-flow">Volatility Days and Liquidity Behavior</a><span>How resting liquidity is pulled as volatility rises, and why thin books follow.</span></div></div><div class="fr-item"><div class="fr-type">Guide</div><div class="fr-body"><a href="https://www.investopedia.com/terms/o/order-book.asp">Investopedia: Order book</a><span>Standard reference for bids, asks, top of book and depth. [standard reference]</span></div></div><div class="fr-item"><div class="fr-type">Guide</div><div class="fr-body"><a href="https://www.investopedia.com/terms/w/wyckoff-method.asp">Investopedia: Wyckoff method</a><span>Context for the effort-versus-result reading used in the quote above. [standard reference]</span></div></div><div class="fr-item"><div class="fr-type">Reference</div><div class="fr-body"><a href="https://en.wikipedia.org/wiki/Order_book">Order book</a><span>Short definitions of the top of the book, the spread and book depth. [standard reference]</span></div></div></div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+<div class="sources"><b>Sources</b><a href="https://bookmap.com/blog/what-happens-when-book-liquidity-disappears-how-to-trade-air-pockets">Bookmap · Air pockets</a> <a href="https://www.investopedia.com/terms/o/order-book.asp">Investopedia · Order book</a> <a href="https://www.investopedia.com/terms/w/wyckoff-method.asp">Investopedia · Wyckoff method</a> <a href="https://finance.yahoo.com/quote/BTC-USD/history/">Yahoo Finance · BTC-USD history</a> <a href="https://wisevoter.com/world/2026/12/01/crypto-liquidations-199-8-million-24-hours">WiseVoter · 24h liquidations</a> <a href="https://www.kucoin.com/news/insight/BTC/6b0ce201fe5fdf0007d5fa77">KuCoin · BTC analysis 30 Nov</a> <a href="https://martyau79.substack.com/p/30nov2026-crypto-and-macro-liquidity">Au79 · Macro liquidity 30 Nov</a></div>
+  <div>Alpha · Issue AUTO-COUNT · Tuesday, 1 December 2026 · Sydney · NGM Capital</div>
+  <div class="disc">Education, not advice. Trade your own system.</div>
+</div>
+
+</div><!-- end .content -->
+</div><!-- end .outer -->
+
+<div style="font-family:sans-serif;font-size:12px;padding:10px 16px;background:#0A1628;text-align:center;"><a href="../../index.html" style="color:#8BA4C0;text-decoration:none;">&#8592; All Briefings</a> <span style="color:#a3e635;font-weight:600;"> &middot; Alpha</span></div>
+</body>
+</html>
