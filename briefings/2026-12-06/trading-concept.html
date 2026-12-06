@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha — Open Interest Dynamics | Sunday, 6 December 2026</title>
+<meta property="og:description" content="Open interest shows whether a futures move adds new exposure or forces old exposure out. BTC's 3-5 Dec flush shows why price and OI must be read together.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#faf8f5;
+  --bg-2:#f3f0ea;
+  --card:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --rule:#e7e5e4;
+  --accent:#a3e635;
+  --accent-ink:#3f6212;
+  --accent-dim:#f7fee7;
+  --warn:#fbbf24;
+  --warn-dim:#fef3c7;
+  --warn-ink:#78350f;
+  --pos:#22c55e;
+  --neg:#ef4444;
+  --terminal-bg:#1c1917;
+  --terminal-ink:#fafaf9;
+  --terminal-accent:#bef264;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(63,98,18,0.25)}
+a:hover{border-bottom-color:var(--accent-ink)}
+.outer{display:flex;gap:36px;max-width:1160px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header{grid-column:1/-1;padding:32px 0 24px;border-bottom:2px solid var(--ink);margin-bottom:28px;width:100%}
+.pretitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.pretitle .dot{color:var(--accent);font-size:16px;vertical-align:-2px;margin:0 6px}
+h1{font-family:'DM Serif Display',serif;font-size:56px;line-height:1;letter-spacing:-0.015em;font-weight:400;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--accent-ink)}
+.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meta .pill{background:var(--accent-dim);color:var(--accent-ink);padding:4px 10px;border-radius:3px;border:1px solid var(--accent);font-weight:600;letter-spacing:0.8px}
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.toc{width:40px;flex-shrink:0;transition:width 0.2s ease}
+.toc.toc-open{width:188px}
+.toc-sticky{position:sticky;top:24px}
+.toc-toggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;cursor:pointer;color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:15px;padding:0;line-height:1}
+.toc-toggle:hover{background:var(--accent-dim);border-color:var(--accent)}
+.toc-body{display:none;margin-top:10px}
+.toc.toc-open .toc-body{display:block}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);text-transform:uppercase;letter-spacing:0.5px}
+.toc a:hover{color:var(--accent-ink)}
+.toc a .num{color:var(--accent-ink);margin-right:8px;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── TL;DR ───────────────────────────────────────────────────── */
+.tldr{background:var(--accent-dim);border-left:4px solid var(--accent);padding:22px 26px;margin-bottom:44px;border-radius:2px}
+.tldr-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent-ink);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.tldr-text{font-size:16px;line-height:1.65;color:var(--ink)}
+.tldr-text strong{color:var(--accent-ink)}
+
+/* ── Sections ───────────────────────────────────────────────── */
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.section-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent-ink);letter-spacing:1px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;letter-spacing:-0.01em;font-weight:400}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+.skim{background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:3px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;line-height:1.55;margin-bottom:22px;position:relative}
+.skim::before{content:"SKIM";position:absolute;top:-9px;left:14px;background:var(--accent);color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:2px}
+
+p{margin-bottom:14px;color:var(--ink-2)}
+p strong,li strong{color:var(--ink);font-weight:600}
+
+/* Glossary pill row */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill-term{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:7px 14px;font-size:12.5px;display:inline-flex;gap:8px;align-items:center}
+.pill-term b{font-family:'JetBrains Mono',monospace;color:var(--accent-ink);font-weight:700;font-size:11.5px}
+.pill-term span{color:var(--ink-2)}
+
+/* Key takeaway callout */
+.remember{background:var(--bg-2);border-left:3px solid var(--accent-ink);padding:14px 18px;margin-top:20px;font-style:italic;color:var(--ink);border-radius:2px}
+.remember b{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-ink);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Formula block */
+.formula{background:var(--warn-dim);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--warn-ink);margin:14px 0;line-height:1.8;overflow-x:auto}
+.formula b{color:#431407;font-weight:700}
+.formula .note{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Two-col comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp th{background:var(--bg-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink)}
+table.cmp td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+
+/* SVG wrap */
+.svg-wrap{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:18px 0}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.svg-caption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;text-align:center}
+
+/* Practice cards */
+.practice{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+.practice-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:3px;padding:16px 20px;display:flex;gap:16px}
+.practice-card .num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent-ink);line-height:1;font-style:italic;flex-shrink:0}
+.practice-card h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;font-family:'Inter',sans-serif}
+.practice-card p{font-size:13.5px;line-height:1.55;margin:0}
+
+.worked{background:var(--bg-2);border-radius:4px;padding:16px 20px;margin:18px 0;font-size:13.5px;line-height:1.65}
+.worked h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px;font-weight:700}
+.worked table{width:100%;border-collapse:collapse}
+.worked td{padding:4px 0;vertical-align:top}
+.worked td:first-child{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);width:160px;font-size:12px}
+
+.tf-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);letter-spacing:0.3px}
+.tf-note b{color:var(--accent-ink);font-weight:700}
+
+/* Live Tape dark card */
+.tape{background:var(--terminal-bg);color:var(--terminal-ink);border-radius:6px;padding:26px 28px;margin:16px 0}
+.tape-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--terminal-accent);text-transform:uppercase;margin-bottom:14px}
+.tape h4{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:12px;color:var(--terminal-ink)}
+.tape p{color:#d6d3d1;margin-bottom:10px}
+.tape strong,.tape em,.tape b{color:var(--terminal-ink)}
+.tape .nums{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(163,230,53,0.08);border:1px solid rgba(163,230,53,0.25);border-radius:4px;padding:12px 14px;margin:14px 0;color:#ecfccb}
+.tape .nums table{width:100%;border-collapse:collapse}
+.tape .nums td{padding:4px 0;color:#ecfccb}
+.tape .nums td:first-child{color:#a8a29e;width:170px;font-size:11.5px;letter-spacing:0.5px}
+.tape iframe{border-radius:4px;margin:14px 0 10px}
+.tape .read{background:rgba(255,255,255,0.03);border-left:3px solid var(--terminal-accent);padding:12px 16px;margin-top:14px;font-size:14px;color:var(--terminal-ink)}
+.tape .read b{color:var(--terminal-accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Quotes */
+.quote{border-left:4px solid var(--accent);background:var(--accent-dim);padding:16px 22px;margin:14px 0;border-radius:2px}
+.quote p{font-style:italic;font-size:15.5px;color:var(--ink);margin:0}
+.quote .attr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.5px}
+.quote .attr b{color:var(--accent-ink);font-style:normal}
+
+/* Traps */
+.trap{background:var(--warn-dim);border-left:3px solid var(--warn);border-radius:2px;padding:14px 20px;margin:10px 0;display:flex;gap:14px}
+.trap .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--warn-ink);font-style:italic;line-height:1;flex-shrink:0}
+.trap h5{font-size:14.5px;font-weight:700;color:var(--warn-ink);margin-bottom:4px;font-family:'Inter',sans-serif}
+.trap p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.55}
+.trap.anti{background:var(--bg-2);border-left-color:var(--ink)}
+.trap.anti h5{color:var(--ink)}
+
+/* Further Reading */
+.fr{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.fr-item{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.fr-item:last-child{border-bottom:none}
+.fr-type{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.fr-body{font-size:13.5px;color:var(--ink-2)}
+.fr-body a{color:var(--ink);font-weight:600;border-bottom-color:var(--rule)}
+.fr-body span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+
+/* Footer */
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
+.footer .sources{margin-bottom:16px}
+.footer .sources b{color:var(--ink);display:block;margin-bottom:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.footer .sources a{color:var(--muted);border-bottom-color:var(--rule);font-size:11px;display:inline-block;margin-right:12px;line-height:1.8}
+.footer .disc{margin-top:12px;font-style:italic;color:var(--muted);font-size:11px}
+
+/* Mobile */
+@media(max-width:860px){
+  h1{font-size:40px}
+  .section-title{font-size:26px}
+  .outer{flex-direction:column;gap:20px}
+  .toc{width:100%!important;position:static}
+  .toc-toggle{display:none}
+  .toc-sticky{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .toc-body{display:flex!important;gap:8px;overflow-x:auto;margin-top:0}
+  .toc a{white-space:nowrap;padding:5px 12px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;border-bottom:1px solid var(--rule)}
+  .fr-item{grid-template-columns:1fr;gap:3px}
+  .practice-card{flex-direction:column;gap:4px}
+  .practice-card .num{font-size:24px}
+}
+</style>
+<script type="application/json" id="gm-meta">{"headline":"Open Interest Dynamics: the same price drop can add exposure or force it out","preview":"Open interest counts contracts still open, so it shows whether a move adds risk or forces it out. BTC's 3-5 Dec flush shows why price and OI must be read together.","tags":["concept","orderflow","BTC"]}</script>
+</head>
+<body>
+
+<div class="outer">
+
+<!-- ── Left TOC ──────────────────────────────────────────── -->
+<aside class="toc" id="toc">
+  <div class="toc-sticky">
+    <button class="toc-toggle" onclick="document.getElementById('toc').classList.toggle('toc-open')" title="Toggle contents">☰</button>
+    <div class="toc-body">
+      <div class="toc-label">Contents</div>
+      <a href="#s01"><span class="num">§01</span>What It Is</a>
+      <a href="#s02"><span class="num">§02</span>Mechanics</a>
+      <a href="#s03"><span class="num">§03</span>Visual</a>
+      <a href="#s04"><span class="num">§04</span>In Practice</a>
+      <a href="#s05"><span class="num">§05</span>Live Tape</a>
+      <a href="#s06"><span class="num">§06</span>Quotes</a>
+      <a href="#s07"><span class="num">§07</span>Common Traps</a>
+      <a href="#s08"><span class="num">§08</span>Further Reading</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main column ───────────────────────────────────────── -->
+<div class="content">
+
+<!-- Header -->
+<header class="header">
+  <div class="pretitle">Alpha <span class="dot">●</span> Trading Concepts <span class="dot">●</span> Daily</div>
+  <h1><em>Alpha</em> — Open Interest Dynamics</h1>
+  <div class="meta">
+    <span>Sunday, 6 December 2026</span>
+    <span>·</span>
+    <span>Sydney, Australia</span>
+    <span>·</span>
+    <span>Issue 62</span>
+    <span class="pill">11 min read</span>
+  </div>
+</header>
+
+<!-- TL;DR -->
+<div class="tldr">
+  <div class="tldr-label">TL;DR</div>
+  <p class="tldr-text">Open interest (OI) is the number of futures contracts still open, and it matters because it tells you whether a price move is building new exposure or unwinding old exposure. Read it as a change against price, never as a standalone level: rising OI into a fall means fresh positioning, while OI falling fast during a drop means forced closing. The 3-5 Dec BTC sell-off shows both phases, with OI rising in BTC terms into the first leg and tracked OI contracting 15.2 percent during the low near $40,782. Practical takeaway: watch whether OI stops contracting and whether one-hour liquidations decay before you treat the flush as exhausted.</p>
+</div>
+
+<section id="s01">
+  <div class="section-header">
+    <div class="section-num">§01</div>
+    <div>
+      <div class="section-title">What It Is</div>
+      <div class="section-sub">Exposure that is still open</div>
+    </div>
+  </div>
+  <div class="skim">Open interest is the total of futures contracts still open, so it measures exposure that survives a session rather than trades that happened in it.</div>
+<p>Open interest (OI) is the total size of futures contracts that are still open, meaning not yet closed, offset or settled. It is a stock, not a flow. Volume tells you how much changed hands in a session, while OI tells you how much exposure survived the session. Price tells you what happened to the market; OI tells you whether new money took on risk or whether old money was forced out.</p><p>My position: read OI as a change measured against price, never as a level on its own. A futures market holding $40B of open interest is not bullish or bearish by itself. The informative moment is when OI expands or contracts during a decisive move. In BTC perpetuals this matters more than usual, because a large share of the market is levered and every open contract carries a forced closing price.</p><p>This issue builds on the 3 Dec Stop Clusters issue and the 5 Dec CVD issue. CVD shows who was aggressive. OI shows whether that aggression created new exposure or only moved existing positions around. Stop clusters show where forced flow sits; OI shows how much of that forced flow exists.</p><div class='pills'><div class='pill-term'><b>Open interest</b><span>Contracts outstanding, counted once each. Volume counts trades; OI counts what is still open.</span></div><div class='pill-term'><b>Build-up</b><span>OI rising while new positions are opened by new buyers and sellers.</span></div><div class='pill-term'><b>Unwind</b><span>OI falling as positions are closed or offset, often by forced liquidation.</span></div><div class='pill-term'><b>Notional OI</b><span>Contract count converted to dollars at the current price. It moves with price even when BTC exposure is flat.</span></div></div><div class='remember'><b>Remember</b> If you only remember one thing: open interest answers whether exposure is being added or destroyed. Price alone cannot tell you that.</div>
+</section>
+
+<section id="s02">
+  <div class="section-header">
+    <div class="section-num">§02</div>
+    <div>
+      <div class="section-title">Mechanics</div>
+      <div class="section-sub">Four trades, four different OI outcomes</div>
+    </div>
+  </div>
+  <div class="skim">Each trade either opens contracts, passes them between holders, or closes them, so OI rises, holds or falls depending on who is trading with whom.</div>
+<p>Every futures contract has one long and one short, so total long OI always equals total short OI. What moves OI is the type of trade, not its size. A trade can open new exposure, pass existing exposure from one holder to another, or close exposure. The four cases below are the whole mechanism.</p><p><b>Step 1: two new participants trade.</b> Neither side held a position before. OI rises by one contract.</p><p><b>Step 2: an existing holder sells to a new buyer.</b> The contract changes hands and the count stays flat. OI is unchanged, even though volume prints.</p><p><b>Step 3: two existing holders close against each other.</b> A long and a short both exit. OI falls by one contract. This is the signature of unwinding.</p><p><b>Step 4: forced liquidation.</b> The venue closes a levered position at the mark price. That reduces OI, but the forced order also hits the book, which is why the liquidation feed and OI must be read side by side.</p><div class='formula'><b>ΔOI</b> = contracts opened − contracts closed  ·  <b>Notional OI</b> = BTC-equivalent OI × mark price<div class='note'>Two denominations, two answers. Dollar OI can fall while BTC-terms OI rises, if price drops while contracts are added.</div></div><p>Worked conversion from the 4 Dec print: CoinGlass recorded 779,370 BTC-equivalent OI at $40.21B, which implies a reference price near $51,600. The contract count did not change in that conversion. Only the price did.</p><table class='cmp'><tr><td>Measure</td><td>What it tells you</td><td>Trap</td></tr><tr><td>USD OI</td><td>Dollar value of open contracts, the headline figure</td><td>Falls with price even when exposure is flat</td></tr><tr><td>BTC-equivalent OI</td><td>How much BTC is actually positioned</td><td>Can rise in a sell-off if shorts are being added</td></tr><tr><td>Venue contract count</td><td>Exact exposure on one venue</td><td>Linear and inverse contracts move differently</td></tr></table>
+</section>
+
+<section id="s03">
+  <div class="section-header">
+    <div class="section-num">§03</div>
+    <div>
+      <div class="section-title">Visual</div>
+      <div class="section-sub">Price-OI quadrant and the 4-5 Dec episode</div>
+    </div>
+  </div>
+  <div class="skim">The quadrant plots price direction against OI direction, and the bar panel shows how the same 4-5 Dec drop read differently across denominations and venues.</div>
+<div class='svg-wrap'><svg viewBox='0 0 800 420' width='100%' preserveAspectRatio='xMidYMid meet' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='800' height='420' fill='#faf8f5'/><text x='60' y='34' font-family='Inter, sans-serif' font-size='14' font-weight='bold' fill='#1c1917'>Price direction vs OI direction</text><rect x='60' y='60' width='160' height='140' fill='#fef3c7' stroke='#e7e5e4'/><rect x='220' y='60' width='160' height='140' fill='#ecfccb' stroke='#e7e5e4'/><rect x='60' y='200' width='160' height='140' fill='#fee2e2' stroke='#e7e5e4'/><rect x='220' y='200' width='160' height='140' fill='#fef9c3' stroke='#e7e5e4'/><text x='70' y='80' font-family='JetBrains Mono, monospace' font-size='11' fill='#78350f'>Price down, OI up</text><text x='70' y='96' font-family='Inter, sans-serif' font-size='11' fill='#44403c'>new shorts or longs adding</text><text x='70' y='110' font-family='Inter, sans-serif' font-size='11' fill='#44403c'>into the fall</text><text x='230' y='80' font-family='JetBrains Mono, monospace' font-size='11' fill='#3f6212'>Price up, OI up</text><text x='230' y='96' font-family='Inter, sans-serif' font-size='11' fill='#44403c'>new longs, trend</text><text x='230' y='110' font-family='Inter, sans-serif' font-size='11' fill='#44403c'>confirmation</text><text x='70' y='220' font-family='JetBrains Mono, monospace' font-size='11' fill='#7f1d1d'>Price down, OI down</text><text x='70' y='236' font-family='Inter, sans-serif' font-size='11' fill='#44403c'>long liquidation,</text><text x='70' y='250' font-family='Inter, sans-serif' font-size='11' fill='#44403c'>forced closing</text><text x='230' y='220' font-family='JetBrains Mono, monospace' font-size='11' fill='#78350f'>Price up, OI down</text><text x='230' y='236' font-family='Inter, sans-serif' font-size='11' fill='#44403c'>short covering</text><text x='230' y='250' font-family='Inter, sans-serif' font-size='11' fill='#44403c'>(often exhausting)</text><circle cx='130' cy='150' r='8' fill='#a3e635' stroke='#1c1917' stroke-width='1.5'/><text x='100' y='176' font-family='Inter, sans-serif' font-size='11' fill='#1c1917'>3-4 Dec</text><circle cx='130' cy='290' r='8' fill='#fbbf24' stroke='#1c1917' stroke-width='1.5'/><text x='100' y='316' font-family='Inter, sans-serif' font-size='11' fill='#1c1917'>5 Dec</text><text x='40' y='70' font-family='Inter, sans-serif' font-size='10' fill='#78716c'>OI up</text><text x='34' y='336' font-family='Inter, sans-serif' font-size='10' fill='#78716c'>OI down</text><text x='60' y='362' font-family='Inter, sans-serif' font-size='10' fill='#78716c'>Price down</text><text x='380' y='362' font-family='Inter, sans-serif' font-size='10' fill='#78716c' text-anchor='end'>Price up</text><text x='450' y='34' font-family='Inter, sans-serif' font-size='14' font-weight='bold' fill='#1c1917'>OI change by source, 4-5 Dec (%)</text><line x1='450' y1='210' x2='780' y2='210' stroke='#78716c' stroke-width='1'/><rect x='460' y='131' width='60' height='79' fill='#22c55e'/><text x='474' y='124' font-family='JetBrains Mono, monospace' font-size='11' fill='#1c1917'>+13.15</text><text x='452' y='342' font-family='Inter, sans-serif' font-size='10' fill='#44403c'>Binance USDT</text><text x='452' y='356' font-family='Inter, sans-serif' font-size='10' fill='#44403c'>BTC terms, 24h</text><rect x='540' y='175' width='60' height='35' fill='#a3e635' stroke='#1c1917' stroke-width='0.5'/><text x='552' y='168' font-family='JetBrains Mono, monospace' font-size='11' fill='#1c1917'>+5.9</text><text x='538' y='342' font-family='Inter, sans-serif' font-size='10' fill='#44403c'>CoinGlass</text><text x='538' y='356' font-family='Inter, sans-serif' font-size='10' fill='#44403c'>BTC terms</text><rect x='620' y='210' width='60' height='36' fill='#ef4444'/><text x='628' y='264' font-family='JetBrains Mono, monospace' font-size='11' fill='#1c1917'>-5.97</text><text x='618' y='342' font-family='Inter, sans-serif' font-size='10' fill='#44403c'>Coinperps</text><text x='618' y='356' font-family='Inter, sans-serif' font-size='10' fill='#44403c'>USD, 21 venues</text><rect x='700' y='210' width='60' height='91' fill='#ef4444'/><text x='706' y='318' font-family='JetBrains Mono, monospace' font-size='11' fill='#1c1917'>-15.2</text><text x='690' y='342' font-family='Inter, sans-serif' font-size='10' fill='#44403c'>Tracked mkts</text><text x='690' y='356' font-family='Inter, sans-serif' font-size='10' fill='#44403c'>USD, 5 Dec</text></svg><div class='svg-caption'><em>Left: the four price-OI regimes with the 3-4 Dec and 5 Dec readings placed. Right: the same episode measured four ways. The sign flips depending on denomination and venue, which is the point.</em></div></div><table class='cmp'><tr><td>Window (UTC)</td><td>Price</td><td>OI reading</td><td>Quadrant</td></tr><tr><td>3 Dec session</td><td>Sharp fall, BTC below the realised price band</td><td>Binance linear OI +12.09% in BTC terms, partly reversed by close</td><td>Price down, OI up</td></tr><tr><td>4 Dec to 04:40</td><td>About -11.7% over 24h</td><td>Coinperps USD OI -5.97%; CoinGlass BTC-terms +5.9%</td><td>Mixed: depends on denomination</td></tr><tr><td>5 Dec (US Saturday)</td><td>Intraday low $40,782 on Bitstamp</td><td>Tracked derivatives OI -15.2% to $87.53B</td><td>Price down, OI down</td></tr></table><p>The picture is the lesson. The first leg added exposure into the fall and the reading depends on which denomination you chose. The second phase is a genuine contraction, which is a different thing from a bottom. Read each episode against the same chart, not against a remembered rule.</p>
+</section>
+
+<section id="s04">
+  <div class="section-header">
+    <div class="section-num">§04</div>
+    <div>
+      <div class="section-title">In Practice</div>
+      <div class="section-sub">Read the pair, then check the decay</div>
+    </div>
+  </div>
+  <div class="skim">Never read OI without its denomination and its price: a falling dollar OI can hide rising BTC exposure.</div>
+<div class='practice'><div class='practice-card'><div class='num'>1</div><div><h4>Read the pair, never the level</h4><p>OI at $40B tells you almost nothing. OI moving against a decisive price move tells you who is being forced and who is building. Start every read by asking which quadrant the last four hours occupied.</p></div></div><div class='practice-card'><div class='num'>2</div><div><h4>Fix one denomination and stay on it</h4><p>Pick BTC-terms or USD and write it down before reading. The 4 Dec episode shows a dollar fall and a BTC-terms rise in the same 24 hours. Switching mid-read is how traders talk themselves into either side.</p></div></div><div class='practice-card'><div class='num'>3</div><div><h4>Use liquidation decay as the exhaustion check</h4><p>A flush that keeps contracting OI while one-hour liquidations are still climbing is not finished. When the one-hour and four-hour liquidation bars both shrink, the forced phase is easing. That is a timing clue, not a signal to buy.</p></div></div><div class='practice-card'><div class='num'>4</div><div><h4>Confirm on the venue you trade</h4><p>Binance USDT contracts and Bybit inverse contracts diverged on 3 Dec. A single-venue OI print can mislead, so check at least one other venue before calling a build-up or unwind on your own book.</p></div></div></div><div class='worked'><h5>Worked read: the 4-5 Dec sequence</h5><table class='cmp'><tr><td>Stage</td><td>Observation</td><td>What it implies</td></tr><tr><td>Build into the fall</td><td>BTCUSDT OI +13.15% to 120,140 BTC while price fell</td><td>New exposure entered the sell-off, so the first leg had fuel on both sides</td></tr><tr><td>Forced phase</td><td>$4.34B liquidated; longs $3.71B of that; tracked OI -15.2%</td><td>Positions were removed by force, not closed by choice</td></tr><tr><td>Easing</td><td>One-hour liquidations -86.7% vs Friday evening</td><td>Acceleration has stalled; wait for OI to stabilise before reading a turn</td></tr></table></div><div class='tf-note'><b>Timeframe fit:</b> OI is a daily and four-hour positioning read; use one-hour liquidation decay only to time the exhaustion check on a 15m to 1h chart.</div>
+</section>
+
+<section id="s05">
+  <div class="section-header">
+    <div class="section-num">§05</div>
+    <div>
+      <div class="section-title">Live Tape</div>
+      <div class="section-sub">BTC, 1-5 Dec 2026, from the flush to the low</div>
+    </div>
+  </div>
+  <div class="skim">BTC fell from the mid-$40Ks into a $40,782 low on 5 Dec while tracked OI contracted 15.2 percent and one-hour liquidations eased 86.7 percent.</div>
+<div class='tape'><div class='tape-label'>● Live Tape · BTCUSDT.P · 4H · 1-6 DEC 2026</div><h4>Price fell into the low $40Ks while tracked open interest contracted, then liquidation pressure eased.</h4><p>Glassnode put the 30-day long purge above <strong>9% of BTC futures OI</strong> on 1 Dec. The 3-4 Dec leg then added BTC-terms exposure into the fall, with Binance USDT contracts building fastest. On <strong>Saturday 5 Dec (US time)</strong> the market printed an intraday low of <strong>$40,782</strong> on Bitstamp, and by Sydney Sunday morning the tape had stabilised near <strong>$43,120</strong>. The sequence matters more than any single print.</p><div class='nums'><div style='overflow-x:auto'><table><tr><td>Event</td><td>Value (price, time)</td></tr><tr><td>Glassnode 30-day long purge</td><td>&gt;9% of BTC futures OI, about $3.4B longs, published 1 Dec (UTC)</td></tr><tr><td>Binance BTCUSDT OI, 3 Dec session</td><td>+12.09% in BTC terms; inverse count gave back its gain by close</td></tr><tr><td>Coinperps OI, 4 Dec 04:40 UTC (15:40 Sydney)</td><td>$40.47B, -5.97% over 24h; BTC about -11.7%</td></tr><tr><td>Binance BTCUSDT OI, same window</td><td>106,179 BTC to 120,140 BTC, +13.15%</td></tr><tr><td>Liquidations, 4-5 Dec rolling 24h</td><td>About $1.12B BTC liquidations (CoinGlass), then $4.34B total across markets on 5 Dec</td></tr><tr><td>Intraday low, 5 Dec (US Saturday)</td><td>$40,782 on Bitstamp; partial recovery to about $41,881</td></tr><tr><td>Tracked derivatives OI, 5 Dec 08:13 ET (00:13 Sydney 6 Dec)</td><td>-15.2% to $87.53B; one-hour liquidations -86.7% vs Friday evening</td></tr><tr><td>CoinGecko snapshot, 6 Dec 00:55 UTC (11:55 Sydney)</td><td>BTC $43,120, -2.9% 24h, -27.5% 7d; Fear and Greed 8-9</td></tr></table></div></div><iframe src='https://s.tradingview.com/widgetembed/?symbol=BINANCE:BTCUSDT.P&interval=240&theme=dark' style='width:100%;height:420px;border:0;' loading='lazy'></iframe><div class='read'><b>Read</b> Contracts were being removed by force during the low, not added by conviction, and the easing in one-hour liquidations is the first sign the forced phase is slowing. [Analyst read: no turn is confirmed until OI stops contracting on a daily close.]</div></div>
+</section>
+
+<section id="s06">
+  <div class="section-header">
+    <div class="section-num">§06</div>
+    <div>
+      <div class="section-title">Quotes</div>
+      <div class="section-sub">A classic principle and a current on-chain read</div>
+    </div>
+  </div>
+  <div class="skim">The classic principle is that effort against result matters more than the move itself, and the current read comes from on-chain analysis of long liquidations.</div>
+<div class='quote'><p>“Effort against result. Heavy activity that fails to move price tells you more than the move itself.”</p><div class='attr'><b>Richard D. Wyckoff</b> · The Richard D. Wyckoff Method · 1930s · [paraphrased, source text not fetched this run]</div></div><div class='quote'><p>“Over the last 30 days, bitcoin:native long liquidations took out over 9% of open interest, the largest flush since 2023.”</p><div class='attr'><b>Glassnode</b> · Post on X, quoted in Crypto Economy · 1 Dec 2026 · <a href='https://crypto-economy.com/bitcoin-long-traders-face-biggest-liquidation-wave-since-2023/'>source article</a></div></div>
+</section>
+
+<section id="s07">
+  <div class="section-header">
+    <div class="section-num">§07</div>
+    <div>
+      <div class="section-title">Common Traps</div>
+      <div class="section-sub">Where OI reads go wrong</div>
+    </div>
+  </div>
+  <div class="skim">Treating a rising OI number as a directional signal, when it only says exposure grew on one side or the other.</div>
+<div class='trap'><div class='num'>1</div><div><h5>Reading rising OI as bullish</h5><p>Rising OI means exposure grew on one side or the other. On 3-4 Dec it grew into a falling market. Fix: always pair OI direction with price direction and name which side was adding.</p></div></div><div class='trap'><div class='num'>2</div><div><h5>Mixing USD and BTC-terms readings</h5><p>The same 24 hours produced a -5.97% dollar OI and a +5.9% BTC-terms OI. Fix: pick one denomination before you read, and write it on the chart.</p></div></div><div class='trap'><div class='num'>3</div><div><h5>Trusting one venue</h5><p>Binance inverse contracts rose about 6.9% intraday on 3 Dec and gave it all back by the close, while Bybit inverse moved the other way. Fix: confirm on a second venue before acting.</p></div></div><div class='trap'><div class='num'>4</div><div><h5>Calling the bottom from the flush</h5><p>Glassnode suggests the purge may mark a bottom. [Analyst Opinion] An OI flush shows exposure leaving, not that price has finished. Fix: wait for OI to stop contracting on a daily close.</p></div></div><div class='trap anti'><div class='num'>!</div><div><h5>Honest callout: the OI matrix is overhyped as a standalone signal</h5><p>The four-quadrant framework is descriptive. It has been a commodity-desk staple for decades, but it does not tell you what any participant intends, and provider OI figures disagree in scope. One outlet on 1 Dec quoted BTC OI near $12.78B alongside funding of 0.0029%, far below the $38.7B to $40.5B figures elsewhere. [Sources differ] Use the matrix to frame the question, not to answer it.</p></div></div>
+</section>
+
+<section id="s08">
+  <div class="section-header">
+    <div class="section-num">§08</div>
+    <div>
+      <div class="section-title">Further Reading</div>
+      <div class="section-sub">Verified news pieces and canonical references</div>
+    </div>
+  </div>
+  <div class="skim">Two verified news pieces on this tape, plus canonical references for the OI definition and futures mechanics.</div>
+<div class='fr'><div class='fr-item'><div class='fr-type'>Article · verified</div><div class='fr-body'><a href='https://en.cryptonomist.ch/2026/12/04/bitcoin-futures-open-interest/'>Bitcoin futures open interest rose 5.9% in BTC terms despite $1.12B in liquidations</a><span>The Cryptonomist, 4 Dec 2026. The denomination split on the 4 Dec print, with the venue-level numbers used in this brief.</span></div></div><div class='fr-item'><div class='fr-type'>Article · verified</div><div class='fr-body'><a href='https://gokhshtein.com/news/2026-12-05-bitcoin-crashes-to-40782-as-434b-in-used-positions'>Bitcoin Crashes to $40,782 as $4.34B in Used Positions Liquidated</a><span>Gokhshtein, 5 Dec 2026. The low, the liquidation split and the 15.2 percent tracked OI contraction.</span></div></div><div class='fr-item'><div class='fr-type'>Article</div><div class='fr-body'><a href='https://crypto-economy.com/bitcoin-long-traders-face-biggest-liquidation-wave-since-2023/'>Bitcoin Long Traders Face Biggest Liquidation Wave Since 2023</a><span>Crypto Economy on the Glassnode 30-day purge, 1 Dec 2026. Context for the long-side flush.</span></div></div><div class='fr-item'><div class='fr-type'>Reference [standard reference]</div><div class='fr-body'><a href='https://www.investopedia.com/terms/o/openinterest.asp'>Investopedia: Open Interest</a><span>The canonical definition of open contracts and how they differ from volume.</span></div></div><div class='fr-item'><div class='fr-type'>Guide [standard reference]</div><div class='fr-body'><a href='https://www.tradingview.com/support/'>TradingView support</a><span>Platform help on contract data and perpetual futures charts, for checking venue-level OI.</span></div></div></div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+<div class='sources'><b>Sources</b><a href='https://en.cryptonomist.ch/2026/12/04/bitcoin-futures-open-interest/'>The Cryptonomist, 4 Dec 2026 (verified)</a> <a href='https://gokhshtein.com/news/2026-12-05-bitcoin-crashes-to-40782-as-434b-in-used-positions'>Gokhshtein, 5 Dec 2026 (verified)</a> <a href='https://cryptobriefing.com/bitcoin-long-liquidations-highest-since-2023/'>Crypto Briefing on Glassnode, 1 Dec 2026</a> <a href='https://www.investopedia.com/terms/o/openinterest.asp'>Investopedia: Open Interest [standard reference]</a> <a href='https://www.cmegroup.com/'>CME Group education [standard reference]</a> <a href='https://www.tradingview.com/support/'>TradingView support [standard reference]</a></div>
+  <div>Alpha · Issue 62 · Sunday, 6 December 2026 · Sydney · NGM Capital</div>
+  <div class="disc">Education, not advice. Trade your own system.</div>
+</div>
+
+</div><!-- end .content -->
+</div><!-- end .outer -->
+
+<div style="font-family:sans-serif;font-size:12px;padding:10px 16px;background:#0A1628;text-align:center;"><a href="../../index.html" style="color:#8BA4C0;text-decoration:none;">&#8592; All Briefings</a> <span style="color:#a3e635;font-weight:600;"> &middot; Alpha</span></div>
+</body>
+</html>
