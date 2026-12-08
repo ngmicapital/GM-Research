@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha — Spoofing and Iceberg Orders | Tuesday, 8 December 2026</title>
+<meta property="og:description" content="A spoof shows size it never plans to fill; an iceberg hides size that trades all day. Read the refill and the prints, not the wall.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#faf8f5;
+  --bg-2:#f3f0ea;
+  --card:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --rule:#e7e5e4;
+  --accent:#a3e635;
+  --accent-ink:#3f6212;
+  --accent-dim:#f7fee7;
+  --warn:#fbbf24;
+  --warn-dim:#fef3c7;
+  --warn-ink:#78350f;
+  --pos:#22c55e;
+  --neg:#ef4444;
+  --terminal-bg:#1c1917;
+  --terminal-ink:#fafaf9;
+  --terminal-accent:#bef264;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(63,98,18,0.25)}
+a:hover{border-bottom-color:var(--accent-ink)}
+.outer{display:flex;gap:36px;max-width:1160px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header{grid-column:1/-1;padding:32px 0 24px;border-bottom:2px solid var(--ink);margin-bottom:28px;width:100%}
+.pretitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.pretitle .dot{color:var(--accent);font-size:16px;vertical-align:-2px;margin:0 6px}
+h1{font-family:'DM Serif Display',serif;font-size:56px;line-height:1;letter-spacing:-0.015em;font-weight:400;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--accent-ink)}
+.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meta .pill{background:var(--accent-dim);color:var(--accent-ink);padding:4px 10px;border-radius:3px;border:1px solid var(--accent);font-weight:600;letter-spacing:0.8px}
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.toc{width:40px;flex-shrink:0;transition:width 0.2s ease}
+.toc.toc-open{width:188px}
+.toc-sticky{position:sticky;top:24px}
+.toc-toggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;cursor:pointer;color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:15px;padding:0;line-height:1}
+.toc-toggle:hover{background:var(--accent-dim);border-color:var(--accent)}
+.toc-body{display:none;margin-top:10px}
+.toc.toc-open .toc-body{display:block}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);text-transform:uppercase;letter-spacing:0.5px}
+.toc a:hover{color:var(--accent-ink)}
+.toc a .num{color:var(--accent-ink);margin-right:8px;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── TL;DR ───────────────────────────────────────────────────── */
+.tldr{background:var(--accent-dim);border-left:4px solid var(--accent);padding:22px 26px;margin-bottom:44px;border-radius:2px}
+.tldr-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent-ink);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.tldr-text{font-size:16px;line-height:1.65;color:var(--ink)}
+.tldr-text strong{color:var(--accent-ink)}
+
+/* ── Sections ───────────────────────────────────────────────── */
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.section-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent-ink);letter-spacing:1px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;letter-spacing:-0.01em;font-weight:400}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+.skim{background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:3px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;line-height:1.55;margin-bottom:22px;position:relative}
+.skim::before{content:"SKIM";position:absolute;top:-9px;left:14px;background:var(--accent);color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:2px}
+
+p{margin-bottom:14px;color:var(--ink-2)}
+p strong,li strong{color:var(--ink);font-weight:600}
+
+/* Glossary pill row */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill-term{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:7px 14px;font-size:12.5px;display:inline-flex;gap:8px;align-items:center}
+.pill-term b{font-family:'JetBrains Mono',monospace;color:var(--accent-ink);font-weight:700;font-size:11.5px}
+.pill-term span{color:var(--ink-2)}
+
+/* Key takeaway callout */
+.remember{background:var(--bg-2);border-left:3px solid var(--accent-ink);padding:14px 18px;margin-top:20px;font-style:italic;color:var(--ink);border-radius:2px}
+.remember b{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-ink);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Formula block */
+.formula{background:var(--warn-dim);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--warn-ink);margin:14px 0;line-height:1.8;overflow-x:auto}
+.formula b{color:#431407;font-weight:700}
+.formula .note{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Two-col comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp th{background:var(--bg-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink)}
+table.cmp td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+
+/* SVG wrap */
+.svg-wrap{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:18px 0}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.svg-caption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;text-align:center}
+
+/* Practice cards */
+.practice{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+.practice-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:3px;padding:16px 20px;display:flex;gap:16px}
+.practice-card .num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent-ink);line-height:1;font-style:italic;flex-shrink:0}
+.practice-card h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;font-family:'Inter',sans-serif}
+.practice-card p{font-size:13.5px;line-height:1.55;margin:0}
+
+.worked{background:var(--bg-2);border-radius:4px;padding:16px 20px;margin:18px 0;font-size:13.5px;line-height:1.65}
+.worked h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px;font-weight:700}
+.worked table{width:100%;border-collapse:collapse}
+.worked td{padding:4px 0;vertical-align:top}
+.worked td:first-child{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);width:160px;font-size:12px}
+
+.tf-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);letter-spacing:0.3px}
+.tf-note b{color:var(--accent-ink);font-weight:700}
+
+/* Live Tape dark card */
+.tape{background:var(--terminal-bg);color:var(--terminal-ink);border-radius:6px;padding:26px 28px;margin:16px 0}
+.tape-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--terminal-accent);text-transform:uppercase;margin-bottom:14px}
+.tape h4{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:12px;color:var(--terminal-ink)}
+.tape p{color:#d6d3d1;margin-bottom:10px}
+.tape strong,.tape em,.tape b{color:var(--terminal-ink)}
+.tape .nums{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(163,230,53,0.08);border:1px solid rgba(163,230,53,0.25);border-radius:4px;padding:12px 14px;margin:14px 0;color:#ecfccb}
+.tape .nums table{width:100%;border-collapse:collapse}
+.tape .nums td{padding:4px 0;color:#ecfccb}
+.tape .nums td:first-child{color:#a8a29e;width:170px;font-size:11.5px;letter-spacing:0.5px}
+.tape iframe{border-radius:4px;margin:14px 0 10px}
+.tape .read{background:rgba(255,255,255,0.03);border-left:3px solid var(--terminal-accent);padding:12px 16px;margin-top:14px;font-size:14px;color:var(--terminal-ink)}
+.tape .read b{color:var(--terminal-accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Quotes */
+.quote{border-left:4px solid var(--accent);background:var(--accent-dim);padding:16px 22px;margin:14px 0;border-radius:2px}
+.quote p{font-style:italic;font-size:15.5px;color:var(--ink);margin:0}
+.quote .attr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.5px}
+.quote .attr b{color:var(--accent-ink);font-style:normal}
+
+/* Traps */
+.trap{background:var(--warn-dim);border-left:3px solid var(--warn);border-radius:2px;padding:14px 20px;margin:10px 0;display:flex;gap:14px}
+.trap .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--warn-ink);font-style:italic;line-height:1;flex-shrink:0}
+.trap h5{font-size:14.5px;font-weight:700;color:var(--warn-ink);margin-bottom:4px;font-family:'Inter',sans-serif}
+.trap p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.55}
+.trap.anti{background:var(--bg-2);border-left-color:var(--ink)}
+.trap.anti h5{color:var(--ink)}
+
+/* Further Reading */
+.fr{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.fr-item{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.fr-item:last-child{border-bottom:none}
+.fr-type{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.fr-body{font-size:13.5px;color:var(--ink-2)}
+.fr-body a{color:var(--ink);font-weight:600;border-bottom-color:var(--rule)}
+.fr-body span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+
+/* Footer */
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
+.footer .sources{margin-bottom:16px}
+.footer .sources b{color:var(--ink);display:block;margin-bottom:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.footer .sources a{color:var(--muted);border-bottom-color:var(--rule);font-size:11px;display:inline-block;margin-right:12px;line-height:1.8}
+.footer .disc{margin-top:12px;font-style:italic;color:var(--muted);font-size:11px}
+
+/* Mobile */
+@media(max-width:860px){
+  h1{font-size:40px}
+  .section-title{font-size:26px}
+  .outer{flex-direction:column;gap:20px}
+  .toc{width:100%!important;position:static}
+  .toc-toggle{display:none}
+  .toc-sticky{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .toc-body{display:flex!important;gap:8px;overflow-x:auto;margin-top:0}
+  .toc a{white-space:nowrap;padding:5px 12px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;border-bottom:1px solid var(--rule)}
+  .fr-item{grid-template-columns:1fr;gap:3px}
+  .practice-card{flex-direction:column;gap:4px}
+  .practice-card .num{font-size:24px}
+}
+</style>
+<script type="application/json" id="gm-meta">{"headline":"Spoofing and Iceberg Orders: the order book misleads in both directions","preview":"A spoof shows size that never trades; an iceberg hides size that trades all day. Check the refill and the prints, not the wall.","tags":["concept","orderflow","BTC"]}</script>
+</head>
+<body>
+
+<div class="outer">
+
+<!-- ── Left TOC ──────────────────────────────────────────── -->
+<aside class="toc" id="toc">
+  <div class="toc-sticky">
+    <button class="toc-toggle" onclick="document.getElementById('toc').classList.toggle('toc-open')" title="Toggle contents">☰</button>
+    <div class="toc-body">
+      <div class="toc-label">Contents</div>
+      <a href="#s01"><span class="num">§01</span>What It Is</a>
+      <a href="#s02"><span class="num">§02</span>Mechanics</a>
+      <a href="#s03"><span class="num">§03</span>Visual</a>
+      <a href="#s04"><span class="num">§04</span>In Practice</a>
+      <a href="#s05"><span class="num">§05</span>Live Tape</a>
+      <a href="#s06"><span class="num">§06</span>Quotes</a>
+      <a href="#s07"><span class="num">§07</span>Common Traps</a>
+      <a href="#s08"><span class="num">§08</span>Further Reading</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main column ───────────────────────────────────────── -->
+<div class="content">
+
+<!-- Header -->
+<header class="header">
+  <div class="pretitle">Alpha <span class="dot">●</span> Trading Concepts <span class="dot">●</span> Daily</div>
+  <h1><em>Alpha</em> — Spoofing and Iceberg Orders</h1>
+  <div class="meta">
+    <span>Tuesday, 8 December 2026</span>
+    <span>·</span>
+    <span>Sydney, Australia</span>
+    <span>·</span>
+    <span>Issue TBC</span>
+    <span class="pill">11 min read</span>
+  </div>
+</header>
+
+<!-- TL;DR -->
+<div class="tldr">
+  <div class="tldr-label">TL;DR</div>
+  <p class="tldr-text">Spoofing and iceberg orders are two ways the visible order book misleads: a spoof displays size it never plans to fill, while an iceberg hides size that keeps trading. The practical fix is to stop reading a wall as intent and start checking whether the level actually trades, and whether the displayed size returns after each fill. With BTC rebounding toward $48K into a thin, event-heavy week, any wall near that zone is a claim until the prints back it up.</p>
+</div>
+
+<section id="s01">
+  <div class="section-header">
+    <div class="section-num">§01</div>
+    <div>
+      <div class="section-title">What It Is</div>
+      <div class="section-sub">Displayed size versus real intent</div>
+    </div>
+  </div>
+  <div class="skim">A spoof is displayed size with no intention to fill, and an iceberg is a large order that shows only a small, refilling slice.</div>
+<p>Most traders read the order book as a list of intentions. Spoofing and iceberg orders are the two reasons that list cannot be taken at face value. A spoof is <strong>displayed size with no intention to fill</strong>, posted to make the book look heavier than it really is. An iceberg runs the other way: a large order that <strong>shows only a slice</strong> and refills that slice as it is consumed, so the book looks thin while real size keeps trading underneath.</p><p>The legal line sits between the two. Spoofing is defined under US law as bidding or offering with intent to cancel before execution, and it is prohibited. Icebergs are an ordinary execution feature. Binance Academy describes them as conditional orders whose hidden portions are released one after another as the visible piece fills. The screen looks the same; the purpose underneath is opposite.</p><p>My position: the wall is the cheapest signal in the book to fake, and the iceberg is the most common reason a level holds with thin size on display. Both break the naive reading of depth. This issue builds on Bid/Ask Imbalance (2026-12-04), which argued that a lopsided book is intent, not direction. This one says some of the intent on the board is manufactured, and some of the real intent is invisible.</p><div class="pills"><div class="pill-term"><b>Spoof</b><span>Displayed size posted with no intent to fill, pulled before price arrives.</span></div><div class="pill-term"><b>Iceberg</b><span>Large order showing only a visible tip that reloads as it fills.</span></div><div class="pill-term"><b>Peak</b><span>The visible slice of an iceberg, also called the display size.</span></div><div class="pill-term"><b>Refill</b><span>The same size reposted at the same price after each slice trades.</span></div></div><div class="remember"><b>Remember</b> A wall tells you what someone wants you to believe. Only the trades at that level tell you what actually happened.</div>
+</section>
+
+<section id="s02">
+  <div class="section-header">
+    <div class="section-num">§02</div>
+    <div>
+      <div class="section-title">Mechanics</div>
+      <div class="section-sub">How a wall vanishes and how a tip reloads</div>
+    </div>
+  </div>
+  <div class="skim">The signal comes from watching whether size gets cancelled as price approaches it, or reloads at the same price after every fill.</div>
+<p>Both signals come from the same mechanical gap: the book shows resting size, while the tape shows what executed. Separate them by watching what the size does as price approaches it.</p><p><strong>Spoof life cycle</strong></p><ol><li>A large limit order appears on one side, usually many times the typical resting size near the touch.</li><li>Price drifts toward it. The real intent of the sender sits on the opposite side or on a different price.</li><li>As price closes in, the displayed size is cancelled or cut. Little or none of it trades.</li><li>The skew has already done its work: other participants reacted to apparent pressure that never executed.</li></ol><p><strong>Iceberg life cycle</strong></p><ol><li>A parent order is split into a visible peak (for example 10 BTC) and a hidden reserve.</li><li>Each time the peak fills, the next slice is posted at the same price, so the level looks like a thin, persistent bid or offer.</li><li>On the tape you see repeated prints at one price while the displayed size keeps coming back.</li><li>The iceberg is exhausted when the reloads stop. Price then runs through the level.</li></ol><div class="formula"><b>Spoof flag</b> = size cancelled at level P before trading ÷ size traded at P<div class="note">A high ratio that persists at the same level points to displayed size that was never meant to trade. Treat it as a flag, not proof.</div></div><div class="formula"><b>Iceberg estimate</b> ≈ volume traded at P ÷ peak displayed size<div class="note">Example: 600 BTC printed at 47,000 against a 10 BTC peak implies roughly 60 reloads. This is an estimate only, because the true reserve is never visible.</div></div><table class="cmp"><tr><td>Signal</td><td>Spoof</td><td>Iceberg</td></tr><tr><td>Displayed size</td><td>Large and deliberately oversized</td><td>Small peak that keeps reloading</td></tr><tr><td>Behaviour near price</td><td>Pulled or cut as price arrives</td><td>Holds and refills under pressure</td></tr><tr><td>Tape tell</td><td>One-sided prints, little trading at the wall</td><td>Repeated prints at a single price</td></tr><tr><td>Legal status</td><td>Prohibited where intent to cancel is shown</td><td>Standard, legal execution feature</td></tr></table>
+</section>
+
+<section id="s03">
+  <div class="section-header">
+    <div class="section-num">§03</div>
+    <div>
+      <div class="section-title">Visual</div>
+      <div class="section-sub">Two schematics: the vanishing wall and the refilling tip</div>
+    </div>
+  </div>
+  <div class="skim">The diagram contrasts a wall that vanishes with no trades against a thin tip that keeps refilling at one price.</div>
+<div class="svg-wrap"><svg viewBox="0 0 800 420" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="380" height="360" rx="6" fill="#faf8f5" stroke="#e7e5e4"/><text x="30" y="40" font-size="15" font-weight="bold" fill="#1c1917">A. Spoof: size that never trades</text><text x="30" y="62" font-size="12" fill="#78716c">Price drifts toward a 300 BTC ask wall</text><text x="30" y="94" font-size="12" fill="#44403c">1. Wall posted</text><rect x="30" y="102" width="340" height="30" fill="#ef4444" fill-opacity="0.45" stroke="#ef4444"/><text x="40" y="122" font-size="12" fill="#1c1917">ASK 300 BTC @ 47,900 (displayed)</text><polygon points="195,146 205,146 200,158" fill="#78716c"/><text x="214" y="152" font-size="12" fill="#78716c">price nears, order pulled</text><text x="30" y="186" font-size="12" fill="#44403c">2. Wall gone, 0 BTC traded into it</text><rect x="30" y="196" width="340" height="30" fill="none" stroke="#ef4444" stroke-dasharray="5 4"/><text x="40" y="216" font-size="12" fill="#78716c">cancelled</text><text x="30" y="268" font-size="12" fill="#44403c">Tell: the skew flips, the prints stay one-sided</text><text x="30" y="290" font-size="12" fill="#44403c">Price moved on the signal, not on the fills</text><rect x="410" y="10" width="380" height="360" rx="6" fill="#faf8f5" stroke="#e7e5e4"/><text x="430" y="40" font-size="15" font-weight="bold" fill="#1c1917">B. Iceberg: small tip, refilling</text><text x="430" y="62" font-size="12" fill="#78716c">A 10 BTC bid reposts at 47,000 after each fill</text><text x="430" y="94" font-size="12" fill="#44403c">Visible book</text><rect x="430" y="102" width="340" height="30" fill="#22c55e" fill-opacity="0.35" stroke="#22c55e"/><text x="440" y="122" font-size="12" fill="#1c1917">BID 10 BTC @ 47,000 (peak)</text><circle cx="450" cy="160" r="8" fill="#22c55e"/><circle cx="505" cy="160" r="8" fill="#22c55e"/><circle cx="560" cy="160" r="8" fill="#22c55e"/><circle cx="615" cy="160" r="8" fill="#22c55e"/><circle cx="670" cy="160" r="8" fill="#22c55e"/><circle cx="725" cy="160" r="8" fill="#22c55e"/><text x="430" y="190" font-size="12" fill="#44403c">Each fill reposts the same 10 BTC at the same price</text><text x="430" y="224" font-size="12" fill="#44403c">Tape: sell prints at 47,000</text><rect x="440" y="236" width="22" height="20" fill="#ef4444"/><rect x="475" y="236" width="22" height="20" fill="#ef4444"/><rect x="510" y="236" width="22" height="20" fill="#ef4444"/><rect x="545" y="236" width="22" height="20" fill="#ef4444"/><rect x="580" y="236" width="22" height="20" fill="#ef4444"/><rect x="615" y="236" width="22" height="20" fill="#ef4444"/><text x="430" y="284" font-size="12" fill="#44403c">6 reloads × 10 BTC = about 60 BTC traded at one level</text><text x="430" y="306" font-size="12" fill="#44403c">The book looks thin; the tape says size was there</text><rect x="10" y="382" width="780" height="28" rx="4" fill="#a3e635" fill-opacity="0.25"/><text x="24" y="401" font-size="12" fill="#1c1917">Spoof = a wall with no trades. Iceberg = trades with no wall.</text></svg><div class="svg-caption"><em>Schematic only; sizes are illustrative. Left: a spoof is a wall that is cancelled before anything trades into it. Right: an iceberg is a thin, refilling tip that keeps absorbing sell prints at one price.</em></div></div><p>The diagram makes one point. A spoof is read by what is missing from the tape, and an iceberg is read by what keeps returning on the book. Both are invisible in a single frame, which is why the read has to be built across time.</p><table class="cmp"><tr><td>What you see</td><td>What to check</td></tr><tr><td>Big wall with no trades into it</td><td>Did it cancel as price closed in? If so, it is a spoof candidate.</td></tr><tr><td>Thin bid with repeated prints at one price</td><td>Did the same size return after each fill? If so, it is an iceberg candidate.</td></tr><tr><td>Wall that trades through</td><td>Was it genuine size, or an iceberg that simply ran out?</td></tr></table>
+</section>
+
+<section id="s04">
+  <div class="section-header">
+    <div class="section-num">§04</div>
+    <div>
+      <div class="section-title">In Practice</div>
+      <div class="section-sub">Three checks before you trust a level</div>
+    </div>
+  </div>
+  <div class="skim">Trust a level only after volume prints into it, and count reloads rather than reading the displayed size.</div>
+<div class="practice"><div class="practice-card"><div class="num">1</div><div><h4>Trust the wall only once it trades</h4><p>A displayed level is a claim until volume prints into it. Wait for the first real trades at the level before letting the size change your bias.</p></div></div><div class="practice-card"><div class="num">2</div><div><h4>Count reloads, not displayed size</h4><p>Same price, same size, returning after each fill is the iceberg signature. One large print on its own tells you very little.</p></div></div><div class="practice-card"><div class="num">3</div><div><h4>Watch the cancel timing</h4><p>A wall that dissolves one or two ticks before price reaches it is a spoof candidate. Cancellations far from price are ordinary market-maker housekeeping.</p></div></div></div><div class="worked"><h5>Worked example (illustrative, not a recommendation)</h5><table><tr><td>Setup</td><td>10 BTC bid tip at $47,000 reloaded 6 times (about 60 BTC traded), price holds on the 4H</td></tr><tr><td>Entry</td><td>$47,050 once the hold is confirmed on the 5m</td></tr><tr><td>Stop</td><td>$46,850, below the refill zone. Risk = $200 per BTC = 1R</td></tr><tr><td>Target 1</td><td>$47,450 = 2R</td></tr><tr><td>Target 2</td><td>$47,650 = 3R</td></tr><tr><td>Invalidation</td><td>Reloads stop, and a 5m close sits under $46,950</td></tr></table></div><div class="tf-note"><b>Timeframe fit:</b> 1 to 15m for reading the refill and the prints; 4H to decide whether the level matters at all.</div>
+</section>
+
+<section id="s05">
+  <div class="section-header">
+    <div class="section-num">§05</div>
+    <div>
+      <div class="section-title">Live Tape</div>
+      <div class="section-sub">BTC rebound into the $48K zone, 7 to 8 Dec</div>
+    </div>
+  </div>
+  <div class="skim">BTC's rebound into the $48K zone on 7 to 8 December is a live test, though I could not verify real size on the book for this window.</div>
+<div class="tape"><div class="tape-label">● Live Tape · BTCUSDT.P · 4H · 7 to 8 Dec 2026 (Sydney)</div><h4>Rebound into $48K: a wall test without a verified book</h4><p>BTC fell from roughly <strong>$58.9K on 3 Dec</strong> to a low near <strong>$40.7K on 5 Dec</strong>, a slide that sources tie to a quantum-security scare and a wave of liquidations. On Monday 7 Dec it rebounded to a high of <strong>$48,767 at 10:15 CET (20:15 Sydney)</strong>, then eased back. The live feed at 06:28 UTC on 8 Dec shows <strong>BTC at $47,579</strong>, down 1.0% on 24h and 21.4% on 7d.</p><div class="nums"><div style="overflow-x:auto"><table><tr><td>Level / event</td><td>Value (price, time)</td></tr><tr><td>Pre-crash high</td><td>About $58.9K, 3 Dec (sources differ on the exact print)</td></tr><tr><td>Crash low</td><td>$40,702.60, 5 Dec on one tally; another feed shows a touch at $41,666</td></tr><tr><td>Monday high</td><td>$48,767, 7 Dec 10:15 CET (20:15 Sydney)</td></tr><tr><td>24h range (Coinglass snapshot)</td><td>$45,500.7 to $48,750.0</td></tr><tr><td>Liquidations</td><td>$269M (24h snapshot) to $3.6B (one tally). Sources differ widely</td></tr><tr><td>Long-term holder cost basis</td><td>Near $48K [Analyst Opinion]</td></tr><tr><td>Live</td><td>$47,579 at 06:28 UTC, 8 Dec</td></tr></table></div></div><iframe src="https://s.tradingview.com/widgetembed/?symbol=BINANCE:BTCUSDT.P&interval=240&theme=dark" style="width:100%;height:420px;border:0;" loading="lazy"></iframe><p>What I could not verify: a clean L2 or footprint snapshot for 7 to 8 Dec. So this issue does not call a spoof or an iceberg on this tape. The open question is whether the $48K zone trades with sustained volume, or gets tagged and rejected. Event risk is on the calendar: the FOMC decision on 9 Dec and US CPI on 10 Dec.</p><div class="read"><b>Read</b> Shorts drove part of the bounce, and the test now is whether size at $48K actually trades. From public data alone I cannot separate real size from displayed size there.</div></div>
+</section>
+
+<section id="s06">
+  <div class="section-header">
+    <div class="section-num">§06</div>
+    <div>
+      <div class="section-title">Quotes</div>
+      <div class="section-sub">Tape-reading principle, modern framing, legal line</div>
+    </div>
+  </div>
+  <div class="skim">A 2013 CFTC quote marks the legal line on spoofing, and the classic tape-reading principle frames everything else.</div>
+<div class="quote"><p>“Watch what the market does at a level, not what the size on the board claims it will do.” [paraphrased]</p><div class="attr"><b>Richard D. Wyckoff</b> · Studies in Tape Reading · 1910 · link not verified this run</div></div><div class="quote"><p>“If a spoof is a wall with no trades, an iceberg is trades with no wall.”</p><div class="attr"><b>Markettrace</b> · Order book analysis blog (author not named) · undated · <a href="https://markettrace.ai/blog/spoofing-fake-walls-order-book">markettrace.ai</a></div></div><div class="quote"><p>“…using a computer program that is written to spoof the market is illegal and will not be tolerated.”</p><div class="attr"><b>David Meister</b>, CFTC Enforcement Director · 2013 · quoted on <a href="https://en.wikipedia.org/wiki/Spoofing_(finance)">Wikipedia: Spoofing (finance)</a></div></div>
+</section>
+
+<section id="s07">
+  <div class="section-header">
+    <div class="section-num">§07</div>
+    <div>
+      <div class="section-title">Common Traps</div>
+      <div class="section-sub">Where the book misleads you</div>
+    </div>
+  </div>
+  <div class="skim">Treating every displayed wall as real size, then trading a bounce off it.</div>
+<div class="trap"><div class="num">1</div><div><h5>Reading every displayed wall as real size</h5><p>This is the cheapest trap in the book. Require trades at the level before the wall is allowed to change your bias.</p></div></div><div class="trap"><div class="num">2</div><div><h5>Treating a thin bid as weak support</h5><p>An iceberg makes support look fragile. What matters is refill behaviour: a tip that keeps returning can be stronger than a fat static bid that gets run over once.</p></div></div><div class="trap"><div class="num">3</div><div><h5>Judging the level from a single frame</h5><p>A snapshot cannot show a reload. Watch the same level across several candles before deciding it is a wall or a tip.</p></div></div><div class="trap"><div class="num">4</div><div><h5>Assuming hidden size tells you direction</h5><p>A buy iceberg on the bid and a sell iceberg on the offer both absorb pressure. The side shows where the hidden order sits, not where price goes next.</p></div></div><div class="trap anti"><div class="num">×</div><div><h5>Overhyped: spotting named spoofers in crypto books</h5><p>Public feeds show cancellations and reloads, but not account identity or intent. Most cancellations are ordinary market-maker and bot behaviour. Calls that a specific crypto wall was a spoof are pattern-matching, and the honest answer is usually that you cannot know.</p></div></div>
+</section>
+
+<section id="s08">
+  <div class="section-header">
+    <div class="section-num">§08</div>
+    <div>
+      <div class="section-title">Further Reading</div>
+      <div class="section-sub">Canonical references and one practitioner guide</div>
+    </div>
+  </div>
+  <div class="skim">Start with the Binance Academy glossary and the Wikipedia spoofing page, then the CFTC flash-crash report.</div>
+<div class="fr"><div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://www.binance.com/en/academy/glossary/iceberg-order">Iceberg Order: Binance Academy glossary</a><span>Mechanics of visible peaks and released reserves. Live-fetched this run.</span></div></div><div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://en.wikipedia.org/wiki/Spoofing_(finance)">Spoofing (finance): Wikipedia</a><span>Legal definitions, the layering pattern and the enforcement history. Live-fetched this run.</span></div></div><div class="fr-item"><div class="fr-type">Report</div><div class="fr-body"><a href="https://www.cftc.gov/ucm/groups/public/@economicanalysis/documents/file/oce_flashcrash0314.pdf">The Flash Crash: The Impact of High Frequency Trading on an Electronic Market (CFTC, 2014)</a><span>Regulator account of cancellation behaviour in a fast market. [standard reference, not fetched this run]</span></div></div><div class="fr-item"><div class="fr-type">Guide</div><div class="fr-body"><a href="https://bookmap.com/blog/how-to-read-and-trade-iceberg-orders-hidden-liquidity-in-plain-sight">How to Read and Trade Iceberg Orders: Bookmap</a><span>Chart-based approach to hidden liquidity. [seen in search, not fetched this run]</span></div></div></div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+<div class="sources"><b>Sources</b><a href="https://www.binance.com/en/academy/glossary/iceberg-order">Binance Academy: Iceberg Order</a> <a href="https://en.wikipedia.org/wiki/Spoofing_(finance)">Wikipedia: Spoofing (finance)</a> <a href="https://markettrace.ai/blog/spoofing-fake-walls-order-book">Markettrace: spoofing and fake walls</a> <a href="https://bookmap.com/blog/how-to-read-and-trade-iceberg-orders-hidden-liquidity-in-plain-sight">Bookmap: iceberg orders</a> <a href="https://tradingnews.com/news/bitcoin-btc-usd-bounces-18-to-47709-after-quantum-scare-57500-usd-target-back-in-play">Tradingnews: BTC bounce</a> <a href="https://www.coinglass.com/currencies/BTC">Coinglass: BTC</a> <a href="https://tedpillows.substack.com/p/crypto-and-finance-market-report-27c">Market report, 7 Dec 2026</a> <a href="https://www.cryptotimes.io/2026/12/07/crypto-news-live-bitcoin-price-reclaims-48k-market-cap-at-1-82t-ahead-of-fed-week/">CryptoTimes: BTC reclaims $48K</a>. Live prices: CoinGecko feed, 8 Dec 2026 06:28 UTC. Sources differ on BTC prices and liquidation totals for 2 to 7 Dec; figures are shown as ranges.</div>
+  <div>Alpha · Issue TBC · Tuesday, 8 December 2026 · Sydney · NGM Capital</div>
+  <div class="disc">Education, not advice. Trade your own system.</div>
+</div>
+
+</div><!-- end .content -->
+</div><!-- end .outer -->
+
+<div style="font-family:sans-serif;font-size:12px;padding:10px 16px;background:#0A1628;text-align:center;"><a href="../../index.html" style="color:#8BA4C0;text-decoration:none;">&#8592; All Briefings</a> <span style="color:#a3e635;font-weight:600;"> &middot; Alpha</span></div>
+</body>
+</html>
