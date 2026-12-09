@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha — Sweep Orders | Wednesday, 9 December 2026</title>
+<meta property="og:description" content="Sweep orders: one market order eating several book levels at once. The burst is noise until the refill tells you whether it was a breakout or a trap.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#faf8f5;
+  --bg-2:#f3f0ea;
+  --card:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --rule:#e7e5e4;
+  --accent:#a3e635;
+  --accent-ink:#3f6212;
+  --accent-dim:#f7fee7;
+  --warn:#fbbf24;
+  --warn-dim:#fef3c7;
+  --warn-ink:#78350f;
+  --pos:#22c55e;
+  --neg:#ef4444;
+  --terminal-bg:#1c1917;
+  --terminal-ink:#fafaf9;
+  --terminal-accent:#bef264;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(63,98,18,0.25)}
+a:hover{border-bottom-color:var(--accent-ink)}
+.outer{display:flex;gap:36px;max-width:1160px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header{grid-column:1/-1;padding:32px 0 24px;border-bottom:2px solid var(--ink);margin-bottom:28px;width:100%}
+.pretitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.pretitle .dot{color:var(--accent);font-size:16px;vertical-align:-2px;margin:0 6px}
+h1{font-family:'DM Serif Display',serif;font-size:56px;line-height:1;letter-spacing:-0.015em;font-weight:400;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--accent-ink)}
+.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meta .pill{background:var(--accent-dim);color:var(--accent-ink);padding:4px 10px;border-radius:3px;border:1px solid var(--accent);font-weight:600;letter-spacing:0.8px}
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.toc{width:40px;flex-shrink:0;transition:width 0.2s ease}
+.toc.toc-open{width:188px}
+.toc-sticky{position:sticky;top:24px}
+.toc-toggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;cursor:pointer;color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:15px;padding:0;line-height:1}
+.toc-toggle:hover{background:var(--accent-dim);border-color:var(--accent)}
+.toc-body{display:none;margin-top:10px}
+.toc.toc-open .toc-body{display:block}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);text-transform:uppercase;letter-spacing:0.5px}
+.toc a:hover{color:var(--accent-ink)}
+.toc a .num{color:var(--accent-ink);margin-right:8px;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── TL;DR ───────────────────────────────────────────────────── */
+.tldr{background:var(--accent-dim);border-left:4px solid var(--accent);padding:22px 26px;margin-bottom:44px;border-radius:2px}
+.tldr-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent-ink);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.tldr-text{font-size:16px;line-height:1.65;color:var(--ink)}
+.tldr-text strong{color:var(--accent-ink)}
+
+/* ── Sections ───────────────────────────────────────────────── */
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.section-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent-ink);letter-spacing:1px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;letter-spacing:-0.01em;font-weight:400}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+.skim{background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:3px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;line-height:1.55;margin-bottom:22px;position:relative}
+.skim::before{content:"SKIM";position:absolute;top:-9px;left:14px;background:var(--accent);color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:2px}
+
+p{margin-bottom:14px;color:var(--ink-2)}
+p strong,li strong{color:var(--ink);font-weight:600}
+
+/* Glossary pill row */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill-term{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:7px 14px;font-size:12.5px;display:inline-flex;gap:8px;align-items:center}
+.pill-term b{font-family:'JetBrains Mono',monospace;color:var(--accent-ink);font-weight:700;font-size:11.5px}
+.pill-term span{color:var(--ink-2)}
+
+/* Key takeaway callout */
+.remember{background:var(--bg-2);border-left:3px solid var(--accent-ink);padding:14px 18px;margin-top:20px;font-style:italic;color:var(--ink);border-radius:2px}
+.remember b{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-ink);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Formula block */
+.formula{background:var(--warn-dim);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--warn-ink);margin:14px 0;line-height:1.8;overflow-x:auto}
+.formula b{color:#431407;font-weight:700}
+.formula .note{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Two-col comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp th{background:var(--bg-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink)}
+table.cmp td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+
+/* SVG wrap */
+.svg-wrap{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:18px 0}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.svg-caption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;text-align:center}
+
+/* Practice cards */
+.practice{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+.practice-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:3px;padding:16px 20px;display:flex;gap:16px}
+.practice-card .num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent-ink);line-height:1;font-style:italic;flex-shrink:0}
+.practice-card h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;font-family:'Inter',sans-serif}
+.practice-card p{font-size:13.5px;line-height:1.55;margin:0}
+
+.worked{background:var(--bg-2);border-radius:4px;padding:16px 20px;margin:18px 0;font-size:13.5px;line-height:1.65}
+.worked h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px;font-weight:700}
+.worked table{width:100%;border-collapse:collapse}
+.worked td{padding:4px 0;vertical-align:top}
+.worked td:first-child{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);width:160px;font-size:12px}
+
+.tf-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);letter-spacing:0.3px}
+.tf-note b{color:var(--accent-ink);font-weight:700}
+
+/* Live Tape dark card */
+.tape{background:var(--terminal-bg);color:var(--terminal-ink);border-radius:6px;padding:26px 28px;margin:16px 0}
+.tape-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--terminal-accent);text-transform:uppercase;margin-bottom:14px}
+.tape h4{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:12px;color:var(--terminal-ink)}
+.tape p{color:#d6d3d1;margin-bottom:10px}
+.tape strong,.tape em,.tape b{color:var(--terminal-ink)}
+.tape .nums{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(163,230,53,0.08);border:1px solid rgba(163,230,53,0.25);border-radius:4px;padding:12px 14px;margin:14px 0;color:#ecfccb}
+.tape .nums table{width:100%;border-collapse:collapse}
+.tape .nums td{padding:4px 0;color:#ecfccb}
+.tape .nums td:first-child{color:#a8a29e;width:170px;font-size:11.5px;letter-spacing:0.5px}
+.tape iframe{border-radius:4px;margin:14px 0 10px}
+.tape .read{background:rgba(255,255,255,0.03);border-left:3px solid var(--terminal-accent);padding:12px 16px;margin-top:14px;font-size:14px;color:var(--terminal-ink)}
+.tape .read b{color:var(--terminal-accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Quotes */
+.quote{border-left:4px solid var(--accent);background:var(--accent-dim);padding:16px 22px;margin:14px 0;border-radius:2px}
+.quote p{font-style:italic;font-size:15.5px;color:var(--ink);margin:0}
+.quote .attr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.5px}
+.quote .attr b{color:var(--accent-ink);font-style:normal}
+
+/* Traps */
+.trap{background:var(--warn-dim);border-left:3px solid var(--warn);border-radius:2px;padding:14px 20px;margin:10px 0;display:flex;gap:14px}
+.trap .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--warn-ink);font-style:italic;line-height:1;flex-shrink:0}
+.trap h5{font-size:14.5px;font-weight:700;color:var(--warn-ink);margin-bottom:4px;font-family:'Inter',sans-serif}
+.trap p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.55}
+.trap.anti{background:var(--bg-2);border-left-color:var(--ink)}
+.trap.anti h5{color:var(--ink)}
+
+/* Further Reading */
+.fr{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.fr-item{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.fr-item:last-child{border-bottom:none}
+.fr-type{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.fr-body{font-size:13.5px;color:var(--ink-2)}
+.fr-body a{color:var(--ink);font-weight:600;border-bottom-color:var(--rule)}
+.fr-body span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+
+/* Footer */
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
+.footer .sources{margin-bottom:16px}
+.footer .sources b{color:var(--ink);display:block;margin-bottom:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.footer .sources a{color:var(--muted);border-bottom-color:var(--rule);font-size:11px;display:inline-block;margin-right:12px;line-height:1.8}
+.footer .disc{margin-top:12px;font-style:italic;color:var(--muted);font-size:11px}
+
+/* Mobile */
+@media(max-width:860px){
+  h1{font-size:40px}
+  .section-title{font-size:26px}
+  .outer{flex-direction:column;gap:20px}
+  .toc{width:100%!important;position:static}
+  .toc-toggle{display:none}
+  .toc-sticky{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .toc-body{display:flex!important;gap:8px;overflow-x:auto;margin-top:0}
+  .toc a{white-space:nowrap;padding:5px 12px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;border-bottom:1px solid var(--rule)}
+  .fr-item{grid-template-columns:1fr;gap:3px}
+  .practice-card{flex-direction:column;gap:4px}
+  .practice-card .num{font-size:24px}
+}
+</style>
+<script type="application/json" id="gm-meta">{"headline":"Sweep Orders: one market order eating several levels of the book","preview":"A sweep is one aggressive order that consumes resting liquidity across several price levels. The burst is only the start: the refill decides whether it was a breakout or a trap.","tags":["concept","orderflow","BTC"]}</script>
+</head>
+<body>
+
+<div class="outer">
+
+<!-- ── Left TOC ──────────────────────────────────────────── -->
+<aside class="toc" id="toc">
+  <div class="toc-sticky">
+    <button class="toc-toggle" onclick="document.getElementById('toc').classList.toggle('toc-open')" title="Toggle contents">☰</button>
+    <div class="toc-body">
+      <div class="toc-label">Contents</div>
+      <a href="#s01"><span class="num">§01</span>What It Is</a>
+      <a href="#s02"><span class="num">§02</span>Mechanics</a>
+      <a href="#s03"><span class="num">§03</span>Visual</a>
+      <a href="#s04"><span class="num">§04</span>In Practice</a>
+      <a href="#s05"><span class="num">§05</span>Live Tape</a>
+      <a href="#s06"><span class="num">§06</span>Quotes</a>
+      <a href="#s07"><span class="num">§07</span>Common Traps</a>
+      <a href="#s08"><span class="num">§08</span>Further Reading</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main column ───────────────────────────────────────── -->
+<div class="content">
+
+<!-- Header -->
+<header class="header">
+  <div class="pretitle">Alpha <span class="dot">●</span> Trading Concepts <span class="dot">●</span> Daily</div>
+  <h1><em>Alpha</em> — Sweep Orders</h1>
+  <div class="meta">
+    <span>Wednesday, 9 December 2026</span>
+    <span>·</span>
+    <span>Sydney, Australia</span>
+    <span>·</span>
+    <span>Issue TBC (count trading-concept.html files + 1)</span>
+    <span class="pill">11 min read</span>
+  </div>
+</header>
+
+<!-- TL;DR -->
+<div class="tldr">
+  <div class="tldr-label">TL;DR</div>
+  <p class="tldr-text">A sweep order is a single aggressive market order that consumes resting size across several price levels in one burst, which is the clearest tape evidence that the passive side was too thin at that moment. It matters because the burst carries no direction on its own: refilled size at the cleared level points to absorption, while an empty book points to continuation. Practical takeaway: log multi-level prints, then trade the reaction at the level that was cleared rather than the sweep itself. Builds on Spoofing and Iceberg Orders (8 Dec) and Bid/Ask Imbalance (4 Dec).</p>
+</div>
+
+<section id="s01">
+  <div class="section-header">
+    <div class="section-num">§01</div>
+    <div>
+      <div class="section-title">What It Is</div>
+      <div class="section-sub">One burst, several levels, one question</div>
+    </div>
+  </div>
+  <div class="skim">A sweep is a single aggressive order that consumes resting size across several price levels in one burst.</div>
+<p>A sweep order is one aggressive order, usually a market order, that fills against more than one resting price level in a single burst. The taker does not get one price. It walks up the ask or down the bid, paying a worse price at each level it clears, and it keeps walking until its size is filled or the book runs out of offers.</p>
+<p>My position: a sweep is not a signal on its own. It is an event that shows the passive side was too thin at that moment to stop the order. Whether that thinness leads to a breakout, a reversal, or nothing depends on what the passive side does next. The sweep asks the question; the refill answers it.</p>
+<p>Exchange feeds do not tag sweeps. Traders reconstruct them from trade prints that land at several levels inside a short window, which is how LuxAlgo's sweep-detection concept defines the practice. The time window is a judgement call, so treat any sweep label as an inference from the tape rather than a flag from the venue.</p>
+<div class="pills"><div class="pill-term"><b>Market order</b><span>Takes liquidity at the best available price and accepts the next level when size runs short.</span></div><div class="pill-term"><b>Taker</b><span>The aggressor that crosses the spread and removes resting size.</span></div><div class="pill-term"><b>Resting size</b><span>Limit orders waiting in the book, the passive defence of each level.</span></div><div class="pill-term"><b>Refill</b><span>New passive size that appears at a level after it has been cleared.</span></div></div>
+<div class="remember"><b>Remember</b> If you only remember one thing: a sweep proves the book was thin at that moment; only the refill tells you what it means.</div>
+</section>
+
+<section id="s02">
+  <div class="section-header">
+    <div class="section-num">§02</div>
+    <div>
+      <div class="section-title">Mechanics</div>
+      <div class="section-sub">From the touch to the refill</div>
+    </div>
+  </div>
+  <div class="skim">Each level it clears removes the passive size defending it, so the next fill happens at a worse price.</div>
+<p>The mechanic runs in four steps. Each one is observable on the tape, so you can check it live rather than trust a label.</p>
+<p><b>Step 1, the order exceeds the touch.</b> The taker sends a market buy larger than the size resting at the best ask. Anything above the touch is a sweep in waiting.</p>
+<p><b>Step 2, levels are consumed in price order.</b> Prints land at 47,500, then 47,510, then 47,520 inside the same burst. Each level cleared removes the passive defence that was holding it.</p>
+<p><b>Step 3, the passive side answers.</b> Either size returns at the cleared level (refill) or the next real offer sits well above (no refill). This is the decision point, and it is where the trade is.</p>
+<p><b>Step 4, confirm with flow.</b> Check whether CVD keeps rising after the burst and whether the next minute's prints keep hitting the new level.</p>
+<div class="formula"><b>Avg fill</b> = &Sigma;(qty<sub>i</sub> &times; price<sub>i</sub>) &divide; &Sigma;qty<sub>i</sub> <div class="note">Worked: 3 BTC @ 47,500, 2 BTC @ 47,510, 3 BTC @ 47,520. Avg fill = 380,080 &divide; 8 = 47,510. Slippage versus the 47,500 touch is 10 points, and the taker paid for every level it cleared.</div></div>
+<div class="formula"><b>Sweep slippage</b> = Avg fill &minus; Touch price <div class="note">Slippage that grows with each cleared level shows how thin the book was. It says nothing about direction until the refill is observed.</div></div>
+<table class="cmp"><tr><th>After the burst</th><th>Sweep then refill</th><th>Sweep then empty book</th></tr>
+<tr><td>Book at cleared level</td><td>Size returns within minutes</td><td>No size until the next distant offer</td></tr>
+<tr><td>Price behaviour</td><td>Stalls, rotates, or fails the push</td><td>Gaps through to the next offer</td></tr>
+<tr><td>Typical read</td><td>Absorption: passive side is defending</td><td>Continuation: thin book, aggression wins</td></tr></table>
+</section>
+
+<section id="s03">
+  <div class="section-header">
+    <div class="section-num">§03</div>
+    <div>
+      <div class="section-title">Visual</div>
+      <div class="section-sub">Same sweep, two different books</div>
+    </div>
+  </div>
+  <div class="skim">Same 8 BTC market buy against two books: refilled size stalls the push, while an empty book lets it gap through.</div>
+<div class="svg-wrap"><svg viewBox="0 0 800 420" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="800" height="420" fill="#faf8f5"/>
+<text x="20" y="28" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#1c1917">Book ladder: asks above, bid below (1 BTC = 30px)</text>
+<g>
+<rect x="20" y="50" width="240" height="330" fill="#ffffff" stroke="#e7e5e4"/>
+<rect x="280" y="50" width="240" height="330" fill="#ffffff" stroke="#e7e5e4"/>
+<rect x="540" y="50" width="240" height="330" fill="#ffffff" stroke="#e7e5e4"/>
+</g>
+<text x="32" y="72" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#1c1917">1 · Before the burst</text>
+<text x="292" y="72" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#1c1917">2 · Sweep, then refill</text>
+<text x="552" y="72" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#1c1917">3 · Sweep, no refill</text>
+<g font-family="JetBrains Mono,monospace" font-size="11" fill="#44403c">
+<text x="30" y="110">47,535</text><text x="30" y="150">47,520</text><text x="30" y="190">47,510</text><text x="30" y="230">47,500</text><text x="30" y="270">47,490</text>
+<text x="290" y="110">47,535</text><text x="290" y="150">47,520</text><text x="290" y="190">47,510</text><text x="290" y="230">47,500</text><text x="290" y="270">47,490</text>
+<text x="550" y="110">47,535</text><text x="550" y="150">47,520</text><text x="550" y="190">47,510</text><text x="550" y="230">47,500</text><text x="550" y="270">47,490</text>
+</g>
+<rect x="100" y="97" width="30" height="26" fill="#ef4444"/>
+<rect x="100" y="137" width="120" height="26" fill="#ef4444"/>
+<rect x="100" y="177" width="60" height="26" fill="#ef4444"/>
+<rect x="100" y="217" width="90" height="26" fill="#ef4444"/>
+<rect x="100" y="257" width="150" height="26" fill="#22c55e"/>
+<rect x="360" y="97" width="30" height="26" fill="#ef4444"/>
+<rect x="360" y="137" width="30" height="26" fill="#ef4444"/>
+<rect x="360" y="217" width="90" height="26" fill="#a3e635" stroke="#1c1917" stroke-width="1.5"/>
+<rect x="360" y="257" width="150" height="26" fill="#22c55e"/>
+<rect x="620" y="97" width="30" height="26" fill="#ef4444"/>
+<rect x="620" y="137" width="30" height="26" fill="#ef4444"/>
+<rect x="620" y="257" width="150" height="26" fill="#22c55e"/>
+<text x="360" y="208" font-family="Inter,sans-serif" font-size="10" fill="#1c1917">refill 3 BTC</text>
+<text x="660" y="160" font-family="Inter,sans-serif" font-size="10" fill="#ef4444">no asks 47,500-47,510</text>
+<text x="660" y="176" font-family="Inter,sans-serif" font-size="10" fill="#ef4444">next offer is 47,520</text>
+<text x="100" y="296" font-family="Inter,sans-serif" font-size="10" fill="#44403c">bid 5 BTC</text>
+<text x="32" y="330" font-family="Inter,sans-serif" font-size="11" fill="#1c1917">Ask stack: 1 + 4 + 2 + 3 BTC</text>
+<text x="292" y="330" font-family="Inter,sans-serif" font-size="11" fill="#1c1917">Ask stack after: 1 + 1 + 3 BTC</text>
+<text x="552" y="330" font-family="Inter,sans-serif" font-size="11" fill="#1c1917">Ask stack after: 1 + 1 BTC</text>
+<line x1="150" y1="352" x2="150" y2="372" stroke="#fbbf24" stroke-width="3"/>
+<text x="164" y="368" font-family="Inter,sans-serif" font-size="11" fill="#1c1917">8 BTC market buy: 3 @ 47,500 · 2 @ 47,510 · 3 @ 47,520</text>
+<text x="32" y="396" font-family="Inter,sans-serif" font-size="10" fill="#78716c">red = resting asks · green = resting bid · lime = refilled size</text>
+</svg><div class="svg-caption"><em>One 8 BTC market buy walks up three ask levels and averages 47,510. Panel 2 is absorption-like: size returns at 47,500 and the push stalls. Panel 3 is continuation: the next real offer is 47,520, so price gaps up.</em></div></div><p>The diagram holds the same 8 BTC order constant and changes only what the passive side does afterwards. Panel 1 is the book before the burst. Panel 2 shows size returning at 47,500, so the push stalls. Panel 3 shows the book left empty, so the next print lands at 47,520. Both outcomes start with an identical sweep.</p>
+<table class="cmp"><tr><th>Level</th><th>Before</th><th>After, refill</th><th>After, no refill</th></tr>
+<tr><td>47,535</td><td>1 BTC ask</td><td>1 BTC ask</td><td>1 BTC ask</td></tr>
+<tr><td>47,520</td><td>4 BTC ask</td><td>1 BTC ask</td><td>1 BTC ask</td></tr>
+<tr><td>47,510</td><td>2 BTC ask</td><td>cleared</td><td>cleared</td></tr>
+<tr><td>47,500</td><td>3 BTC ask</td><td>3 BTC refilled</td><td>empty</td></tr>
+<tr><td>47,490</td><td>5 BTC bid</td><td>5 BTC bid</td><td>5 BTC bid</td></tr></table>
+<p>Read the diagram from left to right and ask one question at each panel: is the size at the cleared level coming back? The answer, not the burst, is the entry.</p>
+</section>
+
+<section id="s04">
+  <div class="section-header">
+    <div class="section-num">§04</div>
+    <div>
+      <div class="section-title">In Practice</div>
+      <div class="section-sub">Count, wait, confirm</div>
+    </div>
+  </div>
+  <div class="skim">Judge a sweep by the refill, not the burst: size returning at the cleared level means absorption, and no return means continuation.</div>
+<div class="practice"><div class="practice-card"><div class="num">1</div><div><h4>Count the levels, not the print.</h4><p>One cleared level is ordinary. Three or more cleared inside a few seconds on BTC perps is the threshold worth watching, and it is my working rule rather than a published standard.</p></div></div><div class="practice-card"><div class="num">2</div><div><h4>Give the refill one to three minutes.</h4><p>Watch whether resting size returns at the level that was cleared. A refill that holds while price fails to extend is absorption-like; no refill is continuation risk.</p></div></div><div class="practice-card"><div class="num">3</div><div><h4>Check CVD before you believe the burst.</h4><p>A sweep with rising CVD and refilled offers reads as genuine demand meeting supply. A sweep with flat CVD and an empty book is thin-book noise that often reverses.</p></div></div></div>
+<div class="worked"><h5>Worked example (illustrative, not a recommendation)</h5><table><tr><td>Setup</td><td>Burst to 47,520 fails, refill at 47,500 holds, CVD flattens</td></tr><tr><td>Entry</td><td>Short 47,515 on the failed push</td></tr><tr><td>Stop</td><td>47,538, above the burst high (risk 23 points)</td></tr><tr><td>Target</td><td>47,470, back to the refill zone (reward 45 points)</td></tr><tr><td>R math</td><td>45 &divide; 23 = about 1.96R</td></tr></table></div>
+<div class="tf-note"><b>Timeframe fit:</b> read the sweep on 1m to 5m prints for the event, confirm on a 15m to 1H structure, and only size up when the 4H bias agrees.</div>
+</section>
+
+<section id="s05">
+  <div class="section-header">
+    <div class="section-num">§05</div>
+    <div>
+      <div class="section-title">Live Tape</div>
+      <div class="section-sub">The 4 Dec cascade, read as a sweep</div>
+    </div>
+  </div>
+  <div class="skim">The 4 Dec liquidation cascade cleared bids from $48,233 to $44,782; BTC now trades near $47,434.</div>
+<div class="tape">
+<div class="tape-label">● Live Tape · BTCUSDT.P · 1H · 4–9 DEC 2026</div>
+<h4>The 4 Dec liquidation cascade cleared bids through $48K to $44.8K; BTC now trades near $47.4K.</h4>
+<p>On 4 Dec, forced <strong>long liquidations</strong> arrived as market sells and walked the bid. In the hour ending 6:21 p.m. ET (<strong>23:21 UTC, 10:21 a.m. Sydney on 5 Dec</strong>), BTC fell from <strong>$48,233 to $44,782</strong>. That is the textbook sweep shape: one burst clearing several levels. The 6 Dec bounce ran the other way, with shorts liquidated as price moved from $43,981 to $45,050. The <strong>$60K magnet</strong> flagged in the 3 Dec Stop Clusters issue now sits roughly 26% above spot.</p>
+<div class="nums"><div style="overflow-x:auto"><table>
+<tr><td>Hour ending 23:21 UTC, 4 Dec</td><td>$48,233 → $44,782 (−7.15%), total liq $515.57M, longs $487.44M</td></tr>
+<tr><td>Day-scale liquidations, 4 Dec</td><td>CoinGlass $3.67B; the 23:00 UTC hour $5.68B [Sources differ on window]</td></tr>
+<tr><td>Bounce, hour to 10:22 UTC, 6 Dec</td><td>$43,981 → $45,050 (+2.43%), shorts $12.27M</td></tr>
+<tr><td>Live, 04:08 UTC, 9 Dec</td><td>BTC $47,434 · 24h +0.79% · 7d −20.66%</td></tr>
+<tr><td>Sentiment and dominance, 9 Dec</td><td>Fear &amp; Greed 5 and 7 (Extreme Fear) · BTC dominance 54.4%</td></tr>
+</table></div></div>
+<iframe src="https://s.tradingview.com/widgetembed/?symbol=BINANCE:BTCUSDT.P&interval=60&theme=dark" style="width:100%;height:420px;border:0;" loading="lazy"></iframe>
+<div class="read"><b>Read</b> The 4 Dec burst behaved like a sweep through thin bids, and the open question is whether size refills near the $44.8K hour low or whether the 7-day slide resumes. [Analyst Opinion]</div>
+</div>
+</section>
+
+<section id="s06">
+  <div class="section-header">
+    <div class="section-num">§06</div>
+    <div>
+      <div class="section-title">Quotes</div>
+      <div class="section-sub">A classic voice and a current educator</div>
+    </div>
+  </div>
+  <div class="skim">Wyckoff on the tape as the final arbiter, and a current educator on why thin books make small aggression look large.</div>
+<div class="quote"><p>“A man cannot serve two masters, and the tape is a tyrant.”</p><div class="attr"><b>Richard D. Wyckoff</b> · My Secrets of Day Trading in Stocks · 1919 · <a href="https://www.goodreads.com/author/quotes/7273198.Richard_D_Wyckoff">Goodreads quote collection</a></div></div>
+<div class="quote"><p>[paraphrased] A sweep through an empty book reflects missing sellers, not conviction, so a small burst of buying can look huge until the offers come back.</p><div class="attr"><b>Fabervaale</b> · Orderflow educator, podcast episode summary (date not confirmed) · <a href="https://podwise.ai/episodes/7331928">Episode summary</a></div></div>
+</section>
+
+<section id="s07">
+  <div class="section-header">
+    <div class="section-num">§07</div>
+    <div>
+      <div class="section-title">Common Traps</div>
+      <div class="section-sub">Where sweep logic goes wrong</div>
+    </div>
+  </div>
+  <div class="skim">Treating every labelled liquidity sweep as a reversal signal, when most sweeps are the market moving through thin size.</div>
+<div class="trap"><div class="num">1</div><div><h5>Calling every sweep a reversal.</h5><p>A sweep is a burst, not a verdict. Wait for the refill and the next swing before you fade or chase it.</p></div></div>
+<div class="trap"><div class="num">2</div><div><h5>Treating a reconstructed sweep as an exchange fact.</h5><p>Venues do not flag sweeps, so the label depends on your time window and print filter. Note the window you used every time.</p></div></div>
+<div class="trap"><div class="num">3</div><div><h5>Ignoring who is forced to trade.</h5><p>In a liquidation cascade the sweep is forced selling, not a fresh view on value. Check open interest and liquidation data before reading the refill as demand.</p></div></div>
+<div class="trap anti"><div class="num">4</div><div><h5>Overhyped: the sweep as a standalone reversal recipe.</h5><p>Much retail education turns the sweep into an entry rule on its own. I could not find robust public evidence that a sweep alone predicts direction, so treat the label as a prompt to look at the refill, not a setup.</p></div></div>
+</section>
+
+<section id="s08">
+  <div class="section-header">
+    <div class="section-num">§08</div>
+    <div>
+      <div class="section-title">Further Reading</div>
+      <div class="section-sub">Where to go deeper</div>
+    </div>
+  </div>
+  <div class="skim">The LuxAlgo sweep-detection note, the academic work on sweeping a book, Wyckoff's original text, and Investopedia's market-order reference.</div>
+<div class="fr"><div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://www.luxalgo.com/library/concept/sweep-detection/">Sweep Detection: Definition &amp; Indicators (LuxAlgo)</a><span>How sweeps are reconstructed from the tape, and why the detection is an inference.</span></div></div>
+<div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://www.researchgate.net/publication/338631915_TRADING_ON_THE_FLOOR_AFTER_SWEEPING_THE_BOOK">Trading on the Floor After Sweeping the Book</a><span>Academic treatment of what happens to traders and prices after a sweep.</span></div></div>
+<div class="fr-item"><div class="fr-type">Video</div><div class="fr-body"><a href="https://podwise.ai/episodes/7331928">The Only Orderflow Guide You'll Ever Need (Fabervaale)</a><span>Long-form orderflow walkthrough covering aggression, absorption, and book sweeping.</span></div></div>
+<div class="fr-item"><div class="fr-type">Book</div><div class="fr-body"><a href="https://wyckoffsmi.com/wp-content/uploads/2022/06/Day-Traders-Bible-My-Secrets-to-Trading-In-Stocks-1919.pdf">My Secrets of Day Trading in Stocks (Wyckoff)</a><span>Original tape-reading text; read it for the passive-versus-aggressive logic, not the mechanics.</span></div></div>
+<div class="fr-item"><div class="fr-type">Guide</div><div class="fr-body"><a href="https://www.investopedia.com/terms/m/marketorder.asp">Market Order (Investopedia)</a><span>Standard reference for how market orders take the best available price.</span></div></div></div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+<div class="sources"><b>Sources</b><a href="https://www.luxalgo.com/library/concept/sweep-detection/">LuxAlgo: Sweep Detection</a> <a href="https://www.tokenpost.com/news/investing/68922">TokenPost: Bitcoin liquidations, 4 Dec 2026</a> <a href="https://beforepump.com/blog/bitcoin-crash-december-2026/">BeforePump: Bitcoin crash, Dec 2026</a> <a href="https://www.goodreads.com/author/quotes/7273198.Richard_D_Wyckoff">Wyckoff quotes</a> <a href="https://podwise.ai/episodes/7331928">Fabervaale episode summary</a> <a href="https://www.investopedia.com/terms/m/marketorder.asp">Investopedia: Market Order</a></div>
+  <div>Alpha · Issue TBC (count trading-concept.html files + 1) · Wednesday, 9 December 2026 · Sydney · NGM Capital</div>
+  <div class="disc">Education, not advice. Trade your own system.</div>
+</div>
+
+</div><!-- end .content -->
+</div><!-- end .outer -->
+
+<div style="font-family:sans-serif;font-size:12px;padding:10px 16px;background:#0A1628;text-align:center;"><a href="../../index.html" style="color:#8BA4C0;text-decoration:none;">&#8592; All Briefings</a> <span style="color:#a3e635;font-weight:600;"> &middot; Alpha</span></div>
+</body>
+</html>
