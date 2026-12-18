@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha — Liquidity Sweeps | Saturday, 19 December 2026</title>
+<meta property="og:description" content="A liquidity sweep is one aggressive order walking through resting size. The wick shows where size was consumed; the close shows whether the level holds.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#faf8f5;
+  --bg-2:#f3f0ea;
+  --card:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --rule:#e7e5e4;
+  --accent:#a3e635;
+  --accent-ink:#3f6212;
+  --accent-dim:#f7fee7;
+  --warn:#fbbf24;
+  --warn-dim:#fef3c7;
+  --warn-ink:#78350f;
+  --pos:#22c55e;
+  --neg:#ef4444;
+  --terminal-bg:#1c1917;
+  --terminal-ink:#fafaf9;
+  --terminal-accent:#bef264;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(63,98,18,0.25)}
+a:hover{border-bottom-color:var(--accent-ink)}
+.outer{display:flex;gap:36px;max-width:1160px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header{grid-column:1/-1;padding:32px 0 24px;border-bottom:2px solid var(--ink);margin-bottom:28px;width:100%}
+.pretitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.pretitle .dot{color:var(--accent);font-size:16px;vertical-align:-2px;margin:0 6px}
+h1{font-family:'DM Serif Display',serif;font-size:56px;line-height:1;letter-spacing:-0.015em;font-weight:400;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--accent-ink)}
+.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meta .pill{background:var(--accent-dim);color:var(--accent-ink);padding:4px 10px;border-radius:3px;border:1px solid var(--accent);font-weight:600;letter-spacing:0.8px}
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.toc{width:40px;flex-shrink:0;transition:width 0.2s ease}
+.toc.toc-open{width:188px}
+.toc-sticky{position:sticky;top:24px}
+.toc-toggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;cursor:pointer;color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:15px;padding:0;line-height:1}
+.toc-toggle:hover{background:var(--accent-dim);border-color:var(--accent)}
+.toc-body{display:none;margin-top:10px}
+.toc.toc-open .toc-body{display:block}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);text-transform:uppercase;letter-spacing:0.5px}
+.toc a:hover{color:var(--accent-ink)}
+.toc a .num{color:var(--accent-ink);margin-right:8px;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── TL;DR ───────────────────────────────────────────────────── */
+.tldr{background:var(--accent-dim);border-left:4px solid var(--accent);padding:22px 26px;margin-bottom:44px;border-radius:2px}
+.tldr-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent-ink);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.tldr-text{font-size:16px;line-height:1.65;color:var(--ink)}
+.tldr-text strong{color:var(--accent-ink)}
+
+/* ── Sections ───────────────────────────────────────────────── */
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.section-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent-ink);letter-spacing:1px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;letter-spacing:-0.01em;font-weight:400}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+.skim{background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:3px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;line-height:1.55;margin-bottom:22px;position:relative}
+.skim::before{content:"SKIM";position:absolute;top:-9px;left:14px;background:var(--accent);color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:2px}
+
+p{margin-bottom:14px;color:var(--ink-2)}
+p strong,li strong{color:var(--ink);font-weight:600}
+
+/* Glossary pill row */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill-term{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:7px 14px;font-size:12.5px;display:inline-flex;gap:8px;align-items:center}
+.pill-term b{font-family:'JetBrains Mono',monospace;color:var(--accent-ink);font-weight:700;font-size:11.5px}
+.pill-term span{color:var(--ink-2)}
+
+/* Key takeaway callout */
+.remember{background:var(--bg-2);border-left:3px solid var(--accent-ink);padding:14px 18px;margin-top:20px;font-style:italic;color:var(--ink);border-radius:2px}
+.remember b{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-ink);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Formula block */
+.formula{background:var(--warn-dim);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--warn-ink);margin:14px 0;line-height:1.8;overflow-x:auto}
+.formula b{color:#431407;font-weight:700}
+.formula .note{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Two-col comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp th{background:var(--bg-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink)}
+table.cmp td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+
+/* SVG wrap */
+.svg-wrap{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:18px 0}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.svg-caption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;text-align:center}
+
+/* Practice cards */
+.practice{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+.practice-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:3px;padding:16px 20px;display:flex;gap:16px}
+.practice-card .num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent-ink);line-height:1;font-style:italic;flex-shrink:0}
+.practice-card h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;font-family:'Inter',sans-serif}
+.practice-card p{font-size:13.5px;line-height:1.55;margin:0}
+
+.worked{background:var(--bg-2);border-radius:4px;padding:16px 20px;margin:18px 0;font-size:13.5px;line-height:1.65}
+.worked h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px;font-weight:700}
+.worked table{width:100%;border-collapse:collapse}
+.worked td{padding:4px 0;vertical-align:top}
+.worked td:first-child{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);width:160px;font-size:12px}
+
+.tf-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);letter-spacing:0.3px}
+.tf-note b{color:var(--accent-ink);font-weight:700}
+
+/* Live Tape dark card */
+.tape{background:var(--terminal-bg);color:var(--terminal-ink);border-radius:6px;padding:26px 28px;margin:16px 0}
+.tape-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--terminal-accent);text-transform:uppercase;margin-bottom:14px}
+.tape h4{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:12px;color:var(--terminal-ink)}
+.tape p{color:#d6d3d1;margin-bottom:10px}
+.tape strong,.tape em,.tape b{color:var(--terminal-ink)}
+.tape .nums{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(163,230,53,0.08);border:1px solid rgba(163,230,53,0.25);border-radius:4px;padding:12px 14px;margin:14px 0;color:#ecfccb}
+.tape .nums table{width:100%;border-collapse:collapse}
+.tape .nums td{padding:4px 0;color:#ecfccb}
+.tape .nums td:first-child{color:#a8a29e;width:170px;font-size:11.5px;letter-spacing:0.5px}
+.tape iframe{border-radius:4px;margin:14px 0 10px}
+.tape .read{background:rgba(255,255,255,0.03);border-left:3px solid var(--terminal-accent);padding:12px 16px;margin-top:14px;font-size:14px;color:var(--terminal-ink)}
+.tape .read b{color:var(--terminal-accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Quotes */
+.quote{border-left:4px solid var(--accent);background:var(--accent-dim);padding:16px 22px;margin:14px 0;border-radius:2px}
+.quote p{font-style:italic;font-size:15.5px;color:var(--ink);margin:0}
+.quote .attr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.5px}
+.quote .attr b{color:var(--accent-ink);font-style:normal}
+
+/* Traps */
+.trap{background:var(--warn-dim);border-left:3px solid var(--warn);border-radius:2px;padding:14px 20px;margin:10px 0;display:flex;gap:14px}
+.trap .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--warn-ink);font-style:italic;line-height:1;flex-shrink:0}
+.trap h5{font-size:14.5px;font-weight:700;color:var(--warn-ink);margin-bottom:4px;font-family:'Inter',sans-serif}
+.trap p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.55}
+.trap.anti{background:var(--bg-2);border-left-color:var(--ink)}
+.trap.anti h5{color:var(--ink)}
+
+/* Further Reading */
+.fr{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.fr-item{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.fr-item:last-child{border-bottom:none}
+.fr-type{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.fr-body{font-size:13.5px;color:var(--ink-2)}
+.fr-body a{color:var(--ink);font-weight:600;border-bottom-color:var(--rule)}
+.fr-body span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+
+/* Footer */
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
+.footer .sources{margin-bottom:16px}
+.footer .sources b{color:var(--ink);display:block;margin-bottom:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.footer .sources a{color:var(--muted);border-bottom-color:var(--rule);font-size:11px;display:inline-block;margin-right:12px;line-height:1.8}
+.footer .disc{margin-top:12px;font-style:italic;color:var(--muted);font-size:11px}
+
+/* Mobile */
+@media(max-width:860px){
+  h1{font-size:40px}
+  .section-title{font-size:26px}
+  .outer{flex-direction:column;gap:20px}
+  .toc{width:100%!important;position:static}
+  .toc-toggle{display:none}
+  .toc-sticky{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .toc-body{display:flex!important;gap:8px;overflow-x:auto;margin-top:0}
+  .toc a{white-space:nowrap;padding:5px 12px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;border-bottom:1px solid var(--rule)}
+  .fr-item{grid-template-columns:1fr;gap:3px}
+  .practice-card{flex-direction:column;gap:4px}
+  .practice-card .num{font-size:24px}
+}
+</style>
+<script type="application/json" id="gm-meta">{"headline":"Liquidity Sweeps: the book gets walked, the stops fire, and the reclaim decides","preview":"A sweep is one aggressive order or forced-liquidation chain that consumes resting size. BTC's 16 to 18 Dec flush and squeeze shows why the close matters more than the wick.","tags":["concept","orderflow","BTC"]}</script>
+</head>
+<body>
+
+<div class="outer">
+
+<!-- ── Left TOC ──────────────────────────────────────────── -->
+<aside class="toc" id="toc">
+  <div class="toc-sticky">
+    <button class="toc-toggle" onclick="document.getElementById('toc').classList.toggle('toc-open')" title="Toggle contents">☰</button>
+    <div class="toc-body">
+      <div class="toc-label">Contents</div>
+      <a href="#s01"><span class="num">§01</span>What It Is</a>
+      <a href="#s02"><span class="num">§02</span>Mechanics</a>
+      <a href="#s03"><span class="num">§03</span>Visual</a>
+      <a href="#s04"><span class="num">§04</span>In Practice</a>
+      <a href="#s05"><span class="num">§05</span>Live Tape</a>
+      <a href="#s06"><span class="num">§06</span>Quotes</a>
+      <a href="#s07"><span class="num">§07</span>Common Traps</a>
+      <a href="#s08"><span class="num">§08</span>Further Reading</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main column ───────────────────────────────────────── -->
+<div class="content">
+
+<!-- Header -->
+<header class="header">
+  <div class="pretitle">Alpha <span class="dot">●</span> Trading Concepts <span class="dot">●</span> Daily</div>
+  <h1><em>Alpha</em> — Liquidity Sweeps</h1>
+  <div class="meta">
+    <span>Saturday, 19 December 2026</span>
+    <span>·</span>
+    <span>Sydney, Australia</span>
+    <span>·</span>
+    <span>Issue TBC</span>
+    <span class="pill">11 min read</span>
+  </div>
+</header>
+
+<!-- TL;DR -->
+<div class="tldr">
+  <div class="tldr-label">TL;DR</div>
+  <p class="tldr-text">A liquidity sweep is one aggressive order walking through several levels of resting size, and on a chart it appears as a wick through an obvious high or low that closes back inside. It matters because the wick shows where size was consumed, while the close shows whether the level still holds. BTC's 16 to 18 Dec tape showed both halves: a flush toward $42.5k, a short squeeze to about $46.4k, then a fade back into the mid-$40ks. Builds on the Liquidity Voids issue of 16 Dec, which covered what a sweep finds when the book runs thin. <strong>Practical rule:</strong> wait for the reclaim, and put the stop beyond the sweep extreme, not beyond the obvious level.</p>
+</div>
+
+<section id="s01">
+  <div class="section-header">
+    <div class="section-num">§01</div>
+    <div>
+      <div class="section-title">What It Is</div>
+      <div class="section-sub">One order, several levels, one wick</div>
+    </div>
+  </div>
+  <div class="skim">A liquidity sweep is one aggressive order, or a chain of forced orders, that consumes resting size across several price levels in a single burst.</div>
+<p>A liquidity sweep is one aggressive order that walks through several price levels of resting size in a single burst, taking every offer it touches until its quantity is filled. That is the microstructure meaning, and it is the only version you can measure on the tape. The chart version, a brief push through an obvious high or low that reverses, is the same event seen from a candle: the orders sitting at that level were consumed by whoever was in a hurry.</p><p>My position is that the sweep is an execution fact, not a motive. You cannot prove from a candle that someone engineered the wick. What the tape does show is how much size was consumed in seconds, how many levels it took, and whether price came back inside the range afterwards. The stop-hunt framing adds an intent claim the data cannot confirm, and that is where most of the noise in this topic comes from. Bitsgap's academy lesson makes the same mechanical point: clustered stops and liquidations get triggered in a chain, and the chain ends when the forced orders run out.</p><p>It sits directly beside the Liquidity Voids issue of 16 Dec. A void is what a sweep finds when the book runs out of depth, so read that issue first if you want the empty-book side. Today is about the order that does the walking and the candle that tells you whether it worked.</p><div class='pills'><div class='pill-term'><b>Sweep</b><span>One aggressive order that consumes several resting levels in one burst.</span></div><div class='pill-term'><b>Stop run</b><span>A move that triggers stops and liquidations clustered at a visible level.</span></div><div class='pill-term'><b>Reclaim</b><span>A candle close back inside the level the wick pierced.</span></div><div class='pill-term'><b>Forced flow</b><span>Liquidation market orders that fire without anyone deciding to sell.</span></div></div><div class='remember'><b>Remember</b> If you only remember one thing: a sweep is judged by where the candle closes and how much size the book held, never by the wick alone.</div>
+</section>
+
+<section id="s02">
+  <div class="section-header">
+    <div class="section-num">§02</div>
+    <div>
+      <div class="section-title">Mechanics</div>
+      <div class="section-sub">How the book gets walked</div>
+    </div>
+  </div>
+  <div class="skim">Market orders take offers level by level until they are filled, and stops or liquidations triggered at an obvious level add fuel until the book thins.</div>
+<p>The mechanic has two layers that often fire together. The first is plain execution: a market order matches against the best offer, then the next, until its size is filled. Each level it touches is a fill at a worse price, so the average price moves further from the best quote the bigger the order and the thinner the book. The second layer is forced flow. Stops and liquidation prices cluster just beyond obvious highs and lows, and once the first push reaches them, they become market orders of their own.</p><p>In sequence, a sweep usually runs like this. Price approaches a level that many participants can see, such as equal lows, a prior day low, or a round number. An aggressive buyer or a liquidation cascade hits the offers above the level, which triggers the next layer of stops. The book thins, so each level consumed adds more slippage. Once the forced flow is exhausted, the remaining offers are sparse, and price returns to where resting bids can meet the market again. A real breakout behaves differently: the candle body closes beyond the level and holds there with volume that keeps elevated.</p><div class='formula'><b>Avg fill</b> = Σ(pᵢ × qᵢ) ÷ Σqᵢ <div class='note'>pᵢ is the price of each level consumed, qᵢ the size filled there. The buyer's cost is the average fill, not the best ask.</div></div><div class='formula'><b>Slippage</b> = (avg fill − best ask) ÷ best ask <div class='note'>Use this to size the damage of a sweep before you place a stop beyond it. Worked numbers are in the Visual section.</div></div><table class='cmp'><tr><td><b>Sweep (reversal)</b></td><td><b>Breakout (continuation)</b></td></tr><tr><td>Wick beyond the level, close back inside within one to three candles</td><td>Body closes beyond the level and holds for several candles</td></tr><tr><td>Volume spikes on the push, then fades</td><td>Volume stays elevated as the move extends</td></tr><tr><td>No follow-through beyond the wick extreme</td><td>Retests of the level hold from the other side</td></tr><tr><td>Open interest may drop as forced positions close</td><td>Open interest typically rises with new positions</td></tr></table><p>The useful distinction is between who is forced and who chose. Forced sellers (longs liquidated, stops hit) add size mechanically. A trader adding size on purpose will often wait for the reclaim, because they are not in a hurry. When you see the wick and the close back inside, you are seeing the forced flow finish and the discretionary flow take over.</p>
+</section>
+
+<section id="s03">
+  <div class="section-header">
+    <div class="section-num">§03</div>
+    <div>
+      <div class="section-title">Visual</div>
+      <div class="section-sub">Ladder before and after a 3 BTC buy</div>
+    </div>
+  </div>
+  <div class="skim">A price ladder before and after a 3.0 BTC market buy, showing which asks were consumed and what the average fill cost.</div>
+<div class='svg-wrap'><svg viewBox='0 0 800 420' width='100%' preserveAspectRatio='xMidYMid meet' xmlns='http://www.w3.org/2000/svg'><defs><marker id='arr' markerWidth='10' markerHeight='10' refX='8' refY='5' orient='auto'><path d='M0,0 L10,5 L0,10 z' fill='#ef4444'/></marker></defs><rect x='0' y='0' width='800' height='420' fill='#faf8f5'/><text x='400' y='28' text-anchor='middle' font-family='DM Serif Display, serif' font-size='20' fill='#1c1917'>Ask ladder: a 3.0 BTC market buy walks up the book</text><rect x='30' y='50' width='340' height='300' fill='#ffffff' stroke='#e7e5e4'/><text x='50' y='76' font-family='JetBrains Mono, monospace' font-size='13' fill='#44403c'>BEFORE: resting asks (BTC)</text><rect x='430' y='50' width='340' height='300' fill='#ffffff' stroke='#e7e5e4'/><text x='450' y='76' font-family='JetBrains Mono, monospace' font-size='13' fill='#44403c'>AFTER: sweep complete</text><text x='60' y='122' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>45,850</text><rect x='140' y='105' width='120' height='26' fill='#ef4444' opacity='0.55'/><text x='268' y='122' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>1.2</text><text x='60' y='172' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>45,800</text><rect x='140' y='155' width='90' height='26' fill='#ef4444' opacity='0.55'/><text x='238' y='172' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>0.9</text><text x='60' y='222' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>45,750</text><rect x='140' y='205' width='50' height='26' fill='#ef4444' opacity='0.55'/><text x='198' y='222' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>0.5</text><text x='60' y='272' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>45,700</text><rect x='140' y='255' width='60' height='26' fill='#ef4444' opacity='0.55'/><text x='208' y='272' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>0.6</text><text x='60' y='322' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>45,650</text><rect x='140' y='305' width='80' height='26' fill='#ef4444' opacity='0.55'/><text x='228' y='322' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>0.8</text><text x='450' y='122' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>45,850</text><rect x='530' y='105' width='100' height='26' fill='#ef4444' opacity='0.3'/><text x='638' y='122' font-family='JetBrains Mono, monospace' font-size='12' fill='#1c1917'>1.0 left</text><text x='450' y='172' font-family='JetBrains Mono, monospace' font-size='12' fill='#78716c'>45,800</text><rect x='530' y='155' width='90' height='26' fill='none' stroke='#78716c' stroke-dasharray='4 3'/><text x='630' y='172' font-family='JetBrains Mono, monospace' font-size='12' fill='#fbbf24'>consumed</text><text x='450' y='222' font-family='JetBrains Mono, monospace' font-size='12' fill='#78716c'>45,750</text><rect x='530' y='205' width='50' height='26' fill='none' stroke='#78716c' stroke-dasharray='4 3'/><text x='630' y='222' font-family='JetBrains Mono, monospace' font-size='12' fill='#fbbf24'>consumed</text><text x='450' y='272' font-family='JetBrains Mono, monospace' font-size='12' fill='#78716c'>45,700</text><rect x='530' y='255' width='60' height='26' fill='none' stroke='#78716c' stroke-dasharray='4 3'/><text x='630' y='272' font-family='JetBrains Mono, monospace' font-size='12' fill='#fbbf24'>consumed</text><text x='450' y='322' font-family='JetBrains Mono, monospace' font-size='12' fill='#78716c'>45,650</text><rect x='530' y='305' width='80' height='26' fill='none' stroke='#78716c' stroke-dasharray='4 3'/><text x='630' y='322' font-family='JetBrains Mono, monospace' font-size='12' fill='#fbbf24'>consumed</text><line x1='385' y1='250' x2='425' y2='250' stroke='#ef4444' stroke-width='3' marker-end='url(#arr)'/><text x='400' y='240' text-anchor='middle' font-family='JetBrains Mono, monospace' font-size='11' fill='#ef4444'>buy</text><rect x='30' y='362' width='740' height='44' fill='#fef3c7' stroke='#fbbf24'/><text x='400' y='380' text-anchor='middle' font-family='JetBrains Mono, monospace' font-size='12' fill='#78350f'>Avg fill 45,735 vs best ask 45,650 = +0.19% slippage</text><text x='400' y='397' text-anchor='middle' font-family='JetBrains Mono, monospace' font-size='11' fill='#78350f'>Illustrative book, not a live snapshot</text></svg><div class='svg-caption'><em>Left: five asks hold 4.0 BTC in total, so a 3.0 BTC buy must climb to 45,850 to finish filling. Right: the first four levels are gone, the 45,850 offer has 1.0 BTC left, and the average fill is what the buyer paid.</em></div></div><table><tr><td>Level (USD)</td><td>Resting size (BTC)</td><td>Filled (BTC)</td><td>Cumulative (BTC)</td><td>Fill value (USD)</td></tr><tr><td>45,650</td><td>0.8</td><td>0.8</td><td>0.8</td><td>36,520</td></tr><tr><td>45,700</td><td>0.6</td><td>0.6</td><td>1.4</td><td>27,420</td></tr><tr><td>45,750</td><td>0.5</td><td>0.5</td><td>1.9</td><td>22,875</td></tr><tr><td>45,800</td><td>0.9</td><td>0.9</td><td>2.8</td><td>41,220</td></tr><tr><td>45,850</td><td>1.2</td><td>0.2</td><td>3.0</td><td>9,170</td></tr><tr><td>Total</td><td>4.0 shown</td><td>3.0</td><td>3.0</td><td>137,205 (avg 45,735)</td></tr></table><p>Read the diagram the way the tape reads it. The buyer never saw a single price; they saw a book that was thin above the best ask, and the 3.0 BTC order consumed it in four steps. The sweep is not the wick on the chart. It is the moment the fill list is written, and the chart only shows you the high of that list.</p><p>The same ladder on the sell side is a sweep of bids. Forced selling in a liquidation cascade often looks like this on the way down, which is why depth snapshots taken before a level breaks are the most useful evidence you can keep.</p>
+</section>
+
+<section id="s04">
+  <div class="section-header">
+    <div class="section-num">§04</div>
+    <div>
+      <div class="section-title">In Practice</div>
+      <div class="section-sub">Wait for the reclaim</div>
+    </div>
+  </div>
+  <div class="skim">A sweep only means something once a candle closes back inside the level it pierced.</div>
+<div class='practice'><div class='practice-card'><div class='num'>1</div><div><h4>Read the ladder before the candle</h4><p>Check the depth either side of the level before the wick arrives. A level with thin resting size above it will be swept faster and further than one with a wall behind it. Depth changes, so judge what is there now, not what was there an hour ago.</p></div></div><div class='practice-card'><div class='num'>2</div><div><h4>Size the damage in ATR, not in hope</h4><p>Measure how far the wick reached beyond the level in ATR terms. A pierce of roughly 0.25 to 1.5 ATR reads as a sweep, while a deeper move usually means the level is already gone. Put the stop beyond that zone, away from round numbers.</p></div></div><div class='practice-card'><div class='num'>3</div><div><h4>Wait for the reclaim</h4><p>The sweep is only confirmed when a candle closes back on the original side of the level. Entering while the wick is still printing means you are catching a falling knife. Many traders wait for the next candle to close beyond the sweep candle's high before acting.</p></div></div><div class='practice-card'><div class='num'>4</div><div><h4>Check open interest and the liquidation feed</h4><p>A sweep that clears leveraged positions shows up as a fall in open interest and a spike in liquidations on one side. If open interest rises through the push, new positions are being built into the move, and the reclaim is less likely to hold.</p></div></div></div><div class='worked'><h5>Worked example (illustrative, not a call)</h5><table><tr><td>Sweep low</td><td>$43,000 wick, below the $43,994 support cited by TokenPost</td></tr><tr><td>Reclaim close</td><td>$44,300, back above the broken support</td></tr><tr><td>Entry</td><td>$44,300 on the reclaim candle close</td></tr><tr><td>Stop</td><td>$42,900, beyond the sweep extreme</td></tr><tr><td>Risk</td><td>$1,400 per BTC (44,300 minus 42,900)</td></tr><tr><td>Target</td><td>$46,000, the upper edge of the range before the 17 Dec high</td></tr><tr><td>Reward</td><td>$1,700 per BTC (46,000 minus 44,300)</td></tr><tr><td>R multiple</td><td>1.21R</td></tr></table><p>The real 16 Dec low was about $42,500, so a $43,000 sweep low is an illustration, not the chart. If price closes back below $43,000 after the reclaim, the trade is void and the sweep was the start of a breakdown.</p></div><div class='tf-note'><b>Timeframe fit:</b> 4H to identify the sweep and the range, 1H for the reclaim close, 15m only for the entry. Daily sets whether you take swept lows in an up or ranging structure.</div>
+</section>
+
+<section id="s05">
+  <div class="section-header">
+    <div class="section-num">§05</div>
+    <div>
+      <div class="section-title">Live Tape</div>
+      <div class="section-sub">Flush, squeeze, fade: 16 to 19 Dec</div>
+    </div>
+  </div>
+  <div class="skim">BTC on 16 to 18 Dec: a flush to about $42.5k, a short squeeze through $46k, and a fade back into the mid-$40ks with open interest near a record.</div>
+<div class='tape'><div class='tape-label'>● Live Tape · BTCUSDT.P · 4H · 16 to 19 Dec 2026</div><h4>Two-sided sweep: a flush to $42.5k, a short squeeze to $46.4k, then a fade back inside the range.</h4><p>On Wednesday 16 Dec, <strong>BTC printed an intraday low near $42,500</strong> during a sell-off in which US spot Bitcoin ETFs recorded $281.63M of net outflows. Open interest was at a record in coin terms, with one tally at <strong>812,890 BTC</strong>. By 18:00 UTC on 17 Dec (05:00 Sydney, 18 Dec), price had recovered to <strong>$46,296.86</strong>, and <strong>$193.86M of shorts</strong> had been closed out of $223.73M in total liquidations. Thursday's high reached $46,444, then price slid back to <strong>$44,701</strong> by 04:04 UTC Friday (15:04 Sydney). Sources differ on the exact low, quoted between $42,450 and $42,522.</p><div class='nums'><div style='overflow-x:auto'><table><tr><td>Level / event</td><td>Value (price, time)</td></tr><tr><td>Sweep low, 16 Dec intraday</td><td>About $42,500 (sources range $42,450 to $42,522)</td></tr><tr><td>Liquidations, 24h to 18:00 UTC 17 Dec</td><td>$223.73M total; $193.86M shorts (86.7%)</td></tr><tr><td>Liquidations, last 4h to same time</td><td>$72.69M, of which $56M shorts</td></tr><tr><td>Thursday high, 17 Dec evening</td><td>$46,444</td></tr><tr><td>Fade, 04:04 UTC Fri 18 Dec (15:04 Sydney)</td><td>$44,701 on Coinbase, 0.6% below the 24h open</td></tr><tr><td>Futures open interest, 20:10 UTC 18 Dec</td><td>$35.61B, about 779.36K BTC, down 1.64% in coin terms over 24h</td></tr><tr><td>Funding rate, 18 Dec</td><td>+0.0069%, positive but small</td></tr><tr><td>Last price, 22:47 UTC 18 Dec (09:47 Sydney 19 Dec)</td><td>$45,845 (CoinGecko), +0.26% 24h, -0.98% 7d</td></tr><tr><td>Fear and Greed</td><td>8 to 10, Extreme Fear</td></tr></table></div></div><iframe src='https://s.tradingview.com/widgetembed/?symbol=BINANCE:BTCUSDT.P&interval=240&theme=dark' style='width:100%;height:420px;border:0;' loading='lazy'></iframe><div class='read'><b>Read</b> The upside sweep cleared the short stops above $46k, but price then failed to hold the squeeze, and open interest still sits near its highs, so the next sweep in either direction is likely to decide the trend.</div></div><p>The ETF outflow and the 7-day decline are the context a sweep cannot provide. Bybit's India country manager said the rebound suggested renewed buying but left the broader weekly trend under pressure, so treat the squeeze as a reaction inside a weak structure until the reclaim holds on closes.</p>
+</section>
+
+<section id="s06">
+  <div class="section-header">
+    <div class="section-num">§06</div>
+    <div>
+      <div class="section-title">Quotes</div>
+      <div class="section-sub">A classic and a current read</div>
+    </div>
+  </div>
+  <div class="skim">Wyckoff described the same liquidity logic decades ago, and the Bybit comment is a reminder that the weekly trend still sets the context.</div>
+<div class='quote'><p>“all the fluctuations in the market and in all the various stocks should be studied as if they were the result of one man's operations.”</p><div class='attr'><b>Richard D. Wyckoff</b> · The Richard D. Wyckoff Course in Stock Market Science and Technique, section 9 (undated course text) · <a href='https://zigmaverse.com/wp-content/uploads/2025/08/Wyckoff-finalupdated-compressed.pdf'>course text (PDF)</a></div></div><div class='quote'><p>“While the latest uptick suggests some renewed buying interest, the broader weekly trend remains under pressure.”</p><div class='attr'><b>Vikas Gupta</b> · Country Manager for India, Bybit · 2026, in comment to The Crypto Times · <a href='https://www.cryptotimes.io/2026/12/18/bitcoin-price-jumps-8-5-to-46296-as-short-liquidations-top-193m/'>article</a></div></div>
+</section>
+
+<section id="s07">
+  <div class="section-header">
+    <div class="section-num">§07</div>
+    <div>
+      <div class="section-title">Common Traps</div>
+      <div class="section-sub">Intent is not in the candle</div>
+    </div>
+  </div>
+  <div class="skim">Calling every wick a sweep, and reading intent into a candle that the tape cannot prove.</div>
+<div class='trap'><div class='num'>1</div><div><h5>Calling every wick a sweep</h5><p>A long wick without a visible pool of orders behind it is just volatility. Mark the level first, such as equal lows, a prior day low or a round number, and only then ask whether the wick took those orders.</p></div></div><div class='trap'><div class='num'>2</div><div><h5>Trading the wick before the close</h5><p>Until the candle closes back inside, a sweep and a breakdown look identical. Waiting for the reclaim costs you some price but removes the most common losing entry in this setup.</p></div></div><div class='trap'><div class='num'>3</div><div><h5>Reading a book snapshot as intent</h5><p>Analysts on X cited a $28M sell wall between $45k and $47k on 17 Dec. A wall is a resting order, and it can be pulled or filled in seconds. It tells you where size is, not what anyone is planning, so re-check depth before you act on it.</p></div></div><div class='trap'><div class='num'>4</div><div><h5>Stops one tick beyond the obvious level</h5><p>That is the first place a sweep visits. Put the stop beyond the sweep extreme, with a buffer measured in ATR, and size the position so that wider stop is affordable.</p></div></div><div class='trap anti'><div class='num'>!</div><div><h5>Overhyped: sweeps as proof of manipulation</h5><p>Smart-money content presents every sweep as a planted trap. The measurable part is book-walking and forced liquidation. The intent claim cannot be tested from a candle, and Wyckoff himself called his method subjective and hard to reduce to mechanical rules. [Sources differ] on how much of the sweep is intentional, so use the tape, not the story.</p></div></div>
+</section>
+
+<section id="s08">
+  <div class="section-header">
+    <div class="section-num">§08</div>
+    <div>
+      <div class="section-title">Further Reading</div>
+      <div class="section-sub">Rules, tape and source text</div>
+    </div>
+  </div>
+  <div class="skim">Start with the depth snapshot and the liquidation feed, then trust the candle.</div>
+<div class='fr'><div class='fr-item'><div class='fr-type'>Guide</div><div class='fr-body'><a href='https://bitsgap.com/academy/indicators/liquidity-sweep'>Liquidity Sweep: How Stop Hunts Work and How to Trade Them</a><span>Bitsgap Academy lesson with a rule set for identifying sweeps and placing stops outside them. Page checked live.</span></div></div><div class='fr-item'><div class='fr-type'>Article</div><div class='fr-body'><a href='https://www.cryptotimes.io/2026/12/18/bitcoin-price-jumps-8-5-to-46296-as-short-liquidations-top-193m/'>Bitcoin Price Jumps 8.5% to $46,296 as Short Liquidations Top $193M</a><span>The 17 to 18 Dec squeeze, with liquidation split and ETF context. Page checked live.</span></div></div><div class='fr-item'><div class='fr-type'>Book</div><div class='fr-body'><a href='https://zigmaverse.com/wp-content/uploads/2025/08/Wyckoff-finalupdated-compressed.pdf'>Richard D. Wyckoff, Course in Stock Market Science and Technique</a><span>Primary Wyckoff text on the Composite Man and false breakouts. Read it for the intent framing you should distrust.</span></div></div><div class='fr-item'><div class='fr-type'>Guide</div><div class='fr-body'><a href='https://tlap.io/en/tools/wyckoff-scanner'>Wyckoff Scanner: accumulation and distribution phases</a><span>How a Wyckoff spring or upthrust maps to a false break that takes out stops.</span></div></div><div class='fr-item'><div class='fr-type'>Data</div><div class='fr-body'><a href='https://www.coinglass.com/liquidations/BTC'>CoinGlass BTC liquidations</a><span>Standard reference for checking whether a sweep fired forced flow, by side and by time window.</span></div></div></div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+<div class='sources'><b>Sources</b><a href='https://bitsgap.com/academy/indicators/liquidity-sweep'>Bitsgap Academy: Liquidity Sweep</a> <a href='https://www.cryptotimes.io/2026/12/18/bitcoin-price-jumps-8-5-to-46296-as-short-liquidations-top-193m/'>The Crypto Times, 18 Dec 2026</a> <a href='https://www.coinglass.com/open-interest/BTC'>CoinGlass BTC open interest</a> <a href='https://www.coinglass.com/liquidations/BTC'>CoinGlass BTC liquidations</a> <a href='https://www.tokenpost.com/news/investing/77968'>TokenPost, 18 Dec 2026</a> <a href='https://nexo.com/blog/markets-today-december-18'>Nexo Markets Today, 18 Dec 2026</a> <a href='https://www.tradingnews.com/news/bitcoin-btc-usd-45540-bounces-7-percent-off-42450-low-50500-usd-target-as-etf-bleed-hits-1-06b'>TradingNews, BTC forecast, Dec 2026</a> <a href='https://zigmaverse.com/wp-content/uploads/2025/08/Wyckoff-finalupdated-compressed.pdf'>Wyckoff course text (PDF)</a> <a href='https://tlap.io/en/tools/wyckoff-scanner'>TLAP Wyckoff scanner</a> <br><span>Live price block: CoinGecko and the fear and greed index, fetched 18 Dec 2026 22:47 UTC. Sources differ on the 16 Dec intraday low ($42,450 to $42,522). Education, not advice. Trade your own system.</span></div>
+  <div>Alpha · Issue TBC · Saturday, 19 December 2026 · Sydney · NGM Capital</div>
+  <div class="disc">Education, not advice. Trade your own system.</div>
+</div>
+
+</div><!-- end .content -->
+</div><!-- end .outer -->
+
+<div style="font-family:sans-serif;font-size:12px;padding:10px 16px;background:#0A1628;text-align:center;"><a href="../../index.html" style="color:#8BA4C0;text-decoration:none;">&#8592; All Briefings</a> <span style="color:#a3e635;font-weight:600;"> &middot; Alpha</span></div>
+</body>
+</html>
