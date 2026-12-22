@@ -1,6 +1,9 @@
 # CURRENT_STATE — GM Research (briefings-site)
 
-> **This is the ONLY "read me first."** Everything else in `readiness/` is referenced from here.
+> **Superseded.** This is the July 2026 handover package, kept as a record. For current state read `docs/HANDOFF.md`
+> (a local file, not in git) and `CLAUDE.md`.
+
+> Everything else in `readiness/` is referenced from here.
 > Snapshot: commit `d12eb0d`, branch `main`, 2026-07-02 (AEST). If HEAD has moved far past
 > this, re-run the acceptance test in `READINESS_MANIFEST.md` before trusting the numbers.
 
