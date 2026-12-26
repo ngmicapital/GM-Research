@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha — Orderbook Depth | Sunday, 27 December 2026</title>
+<meta property="og:description" content="Spread prices the first step across the book; depth prices the rest. BTC depth within 1% of mid is down about 56% from its year high. Size accordingly.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#faf8f5;
+  --bg-2:#f3f0ea;
+  --card:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --rule:#e7e5e4;
+  --accent:#a3e635;
+  --accent-ink:#3f6212;
+  --accent-dim:#f7fee7;
+  --warn:#fbbf24;
+  --warn-dim:#fef3c7;
+  --warn-ink:#78350f;
+  --pos:#22c55e;
+  --neg:#ef4444;
+  --terminal-bg:#1c1917;
+  --terminal-ink:#fafaf9;
+  --terminal-accent:#bef264;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(63,98,18,0.25)}
+a:hover{border-bottom-color:var(--accent-ink)}
+.outer{display:flex;gap:36px;max-width:1160px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header{grid-column:1/-1;padding:32px 0 24px;border-bottom:2px solid var(--ink);margin-bottom:28px;width:100%}
+.pretitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.pretitle .dot{color:var(--accent);font-size:16px;vertical-align:-2px;margin:0 6px}
+h1{font-family:'DM Serif Display',serif;font-size:56px;line-height:1;letter-spacing:-0.015em;font-weight:400;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--accent-ink)}
+.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meta .pill{background:var(--accent-dim);color:var(--accent-ink);padding:4px 10px;border-radius:3px;border:1px solid var(--accent);font-weight:600;letter-spacing:0.8px}
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.toc{width:40px;flex-shrink:0;transition:width 0.2s ease}
+.toc.toc-open{width:188px}
+.toc-sticky{position:sticky;top:24px}
+.toc-toggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;cursor:pointer;color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:15px;padding:0;line-height:1}
+.toc-toggle:hover{background:var(--accent-dim);border-color:var(--accent)}
+.toc-body{display:none;margin-top:10px}
+.toc.toc-open .toc-body{display:block}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);text-transform:uppercase;letter-spacing:0.5px}
+.toc a:hover{color:var(--accent-ink)}
+.toc a .num{color:var(--accent-ink);margin-right:8px;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── TL;DR ───────────────────────────────────────────────────── */
+.tldr{background:var(--accent-dim);border-left:4px solid var(--accent);padding:22px 26px;margin-bottom:44px;border-radius:2px}
+.tldr-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent-ink);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.tldr-text{font-size:16px;line-height:1.65;color:var(--ink)}
+.tldr-text strong{color:var(--accent-ink)}
+
+/* ── Sections ───────────────────────────────────────────────── */
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.section-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent-ink);letter-spacing:1px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;letter-spacing:-0.01em;font-weight:400}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+.skim{background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:3px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;line-height:1.55;margin-bottom:22px;position:relative}
+.skim::before{content:"SKIM";position:absolute;top:-9px;left:14px;background:var(--accent);color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:2px}
+
+p{margin-bottom:14px;color:var(--ink-2)}
+p strong,li strong{color:var(--ink);font-weight:600}
+
+/* Glossary pill row */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill-term{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:7px 14px;font-size:12.5px;display:inline-flex;gap:8px;align-items:center}
+.pill-term b{font-family:'JetBrains Mono',monospace;color:var(--accent-ink);font-weight:700;font-size:11.5px}
+.pill-term span{color:var(--ink-2)}
+
+/* Key takeaway callout */
+.remember{background:var(--bg-2);border-left:3px solid var(--accent-ink);padding:14px 18px;margin-top:20px;font-style:italic;color:var(--ink);border-radius:2px}
+.remember b{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-ink);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Formula block */
+.formula{background:var(--warn-dim);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--warn-ink);margin:14px 0;line-height:1.8;overflow-x:auto}
+.formula b{color:#431407;font-weight:700}
+.formula .note{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Two-col comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp th{background:var(--bg-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink)}
+table.cmp td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+
+/* SVG wrap */
+.svg-wrap{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:18px 0}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.svg-caption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;text-align:center}
+
+/* Practice cards */
+.practice{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+.practice-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:3px;padding:16px 20px;display:flex;gap:16px}
+.practice-card .num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent-ink);line-height:1;font-style:italic;flex-shrink:0}
+.practice-card h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;font-family:'Inter',sans-serif}
+.practice-card p{font-size:13.5px;line-height:1.55;margin:0}
+
+.worked{background:var(--bg-2);border-radius:4px;padding:16px 20px;margin:18px 0;font-size:13.5px;line-height:1.65}
+.worked h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px;font-weight:700}
+.worked table{width:100%;border-collapse:collapse}
+.worked td{padding:4px 0;vertical-align:top}
+.worked td:first-child{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);width:160px;font-size:12px}
+
+.tf-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);letter-spacing:0.3px}
+.tf-note b{color:var(--accent-ink);font-weight:700}
+
+/* Live Tape dark card */
+.tape{background:var(--terminal-bg);color:var(--terminal-ink);border-radius:6px;padding:26px 28px;margin:16px 0}
+.tape-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--terminal-accent);text-transform:uppercase;margin-bottom:14px}
+.tape h4{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:12px;color:var(--terminal-ink)}
+.tape p{color:#d6d3d1;margin-bottom:10px}
+.tape strong,.tape em,.tape b{color:var(--terminal-ink)}
+.tape .nums{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(163,230,53,0.08);border:1px solid rgba(163,230,53,0.25);border-radius:4px;padding:12px 14px;margin:14px 0;color:#ecfccb}
+.tape .nums table{width:100%;border-collapse:collapse}
+.tape .nums td{padding:4px 0;color:#ecfccb}
+.tape .nums td:first-child{color:#a8a29e;width:170px;font-size:11.5px;letter-spacing:0.5px}
+.tape iframe{border-radius:4px;margin:14px 0 10px}
+.tape .read{background:rgba(255,255,255,0.03);border-left:3px solid var(--terminal-accent);padding:12px 16px;margin-top:14px;font-size:14px;color:var(--terminal-ink)}
+.tape .read b{color:var(--terminal-accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Quotes */
+.quote{border-left:4px solid var(--accent);background:var(--accent-dim);padding:16px 22px;margin:14px 0;border-radius:2px}
+.quote p{font-style:italic;font-size:15.5px;color:var(--ink);margin:0}
+.quote .attr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.5px}
+.quote .attr b{color:var(--accent-ink);font-style:normal}
+
+/* Traps */
+.trap{background:var(--warn-dim);border-left:3px solid var(--warn);border-radius:2px;padding:14px 20px;margin:10px 0;display:flex;gap:14px}
+.trap .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--warn-ink);font-style:italic;line-height:1;flex-shrink:0}
+.trap h5{font-size:14.5px;font-weight:700;color:var(--warn-ink);margin-bottom:4px;font-family:'Inter',sans-serif}
+.trap p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.55}
+.trap.anti{background:var(--bg-2);border-left-color:var(--ink)}
+.trap.anti h5{color:var(--ink)}
+
+/* Further Reading */
+.fr{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.fr-item{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.fr-item:last-child{border-bottom:none}
+.fr-type{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.fr-body{font-size:13.5px;color:var(--ink-2)}
+.fr-body a{color:var(--ink);font-weight:600;border-bottom-color:var(--rule)}
+.fr-body span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+
+/* Footer */
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
+.footer .sources{margin-bottom:16px}
+.footer .sources b{color:var(--ink);display:block;margin-bottom:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.footer .sources a{color:var(--muted);border-bottom-color:var(--rule);font-size:11px;display:inline-block;margin-right:12px;line-height:1.8}
+.footer .disc{margin-top:12px;font-style:italic;color:var(--muted);font-size:11px}
+
+/* Mobile */
+@media(max-width:860px){
+  h1{font-size:40px}
+  .section-title{font-size:26px}
+  .outer{flex-direction:column;gap:20px}
+  .toc{width:100%!important;position:static}
+  .toc-toggle{display:none}
+  .toc-sticky{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .toc-body{display:flex!important;gap:8px;overflow-x:auto;margin-top:0}
+  .toc a{white-space:nowrap;padding:5px 12px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;border-bottom:1px solid var(--rule)}
+  .fr-item{grid-template-columns:1fr;gap:3px}
+  .practice-card{flex-direction:column;gap:4px}
+  .practice-card .num{font-size:24px}
+}
+</style>
+<script type="application/json" id="gm-meta">{"headline":"Orderbook Depth: the size inside 1% of mid is what your market order really pays","preview":"Spread prices the first step across the book; depth prices the rest. BTC depth within 1% of mid is down about 56% from its 2026 high, so size against it.","tags":["concept","orderflow","BTC"]}</script>
+</head>
+<body>
+
+<div class="outer">
+
+<!-- ── Left TOC ──────────────────────────────────────────── -->
+<aside class="toc" id="toc">
+  <div class="toc-sticky">
+    <button class="toc-toggle" onclick="document.getElementById('toc').classList.toggle('toc-open')" title="Toggle contents">☰</button>
+    <div class="toc-body">
+      <div class="toc-label">Contents</div>
+      <a href="#s01"><span class="num">§01</span>What It Is</a>
+      <a href="#s02"><span class="num">§02</span>Mechanics</a>
+      <a href="#s03"><span class="num">§03</span>Visual</a>
+      <a href="#s04"><span class="num">§04</span>In Practice</a>
+      <a href="#s05"><span class="num">§05</span>Live Tape</a>
+      <a href="#s06"><span class="num">§06</span>Quotes</a>
+      <a href="#s07"><span class="num">§07</span>Common Traps</a>
+      <a href="#s08"><span class="num">§08</span>Further Reading</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main column ───────────────────────────────────────── -->
+<div class="content">
+
+<!-- Header -->
+<header class="header">
+  <div class="pretitle">Alpha <span class="dot">●</span> Trading Concepts <span class="dot">●</span> Daily</div>
+  <h1><em>Alpha</em> — Orderbook Depth</h1>
+  <div class="meta">
+    <span>Sunday, 27 December 2026</span>
+    <span>·</span>
+    <span>Sydney, Australia</span>
+    <span>·</span>
+    <span>Issue TBC</span>
+    <span class="pill">11 min read</span>
+  </div>
+</header>
+
+<!-- TL;DR -->
+<div class="tldr">
+  <div class="tldr-label">TL;DR</div>
+  <p class="tldr-text">Orderbook depth is the size resting near the mid price, and it decides how far a market order moves price before it fills. The spread only prices the first step across the book; depth prices every step after that. With Talos data showing BTC depth within 1% of the midpoint down about 56% from this year's peak, a tight quote is no longer comfort. <strong>Practical rule:</strong> size against the depth inside 1% on the side you will exit through, and read how depth changes rather than trusting any single wall.</p>
+</div>
+
+<section id="s01">
+  <div class="section-header">
+    <div class="section-num">§01</div>
+    <div>
+      <div class="section-title">What It Is</div>
+      <div class="section-sub">The size resting behind the best price</div>
+    </div>
+  </div>
+  <div class="skim">Orderbook depth is the cumulative size resting on each side of the book near the current price, and it sets what a real order costs.</div>
+<p>An order book is the live queue of resting limit orders on each side of a market, and <strong>orderbook depth</strong> is how much size sits in that queue near the current price. My position: depth, not the last print and not the spread, tells you what a real order will cost. The spread prices one crossing of the book. Depth prices everything after it, because a large order keeps consuming levels until it is filled, and each level it reaches is worse than the one before.</p><p>Depth is normally counted inside a band around the midpoint, most often ±1% or ±2%. Talos, the institutional trading platform whose data Bloomberg has been citing, measures BTC this way: the value of orders within 1% of the bid-ask midpoint. A deep book absorbs size with little movement. A thin book has gaps, so a modest order walks through several prices. The same 10 BTC can cost you a few dollars of slippage in one market and several hundred in another. Depth is the reason a tight quote on a thin book is a trap rather than comfort. The quote only describes the first level.</p><div class="pills"><div class="pill-term"><b>Mid</b><span>(best bid + best ask) ÷ 2, the reference price for every depth band.</span></div><div class="pill-term"><b>Depth band</b><span>Total size resting within a fixed percentage of mid, usually ±1% or ±2%.</span></div><div class="pill-term"><b>Walk</b><span>The price move a large order causes as it consumes successive levels.</span></div><div class="pill-term"><b>Top of book</b><span>The best bid and best ask, the only levels most retail screens show clearly.</span></div></div><div class="remember"><b>Remember</b> If you only remember one thing: the spread is the entry toll, depth is the road. Size your order against the road, not the toll.</div>
+</section>
+
+<section id="s02">
+  <div class="section-header">
+    <div class="section-num">§02</div>
+    <div>
+      <div class="section-title">Mechanics</div>
+      <div class="section-sub">From the spread to the walk through the book</div>
+    </div>
+  </div>
+  <div class="skim">The spread prices a single crossing; depth is summed level by level, so a larger order consumes more levels and its average fill moves further from the quote.</div>
+<p>The mechanic is a sum. Every resting limit order is a line in the book, sorted by price and then by time. A market order takes the best level first, then the next, until its size is filled. Depth is simply the running total of those lines as you move away from mid. When you plot that total on both sides you get the depth curves, and the steepness of each curve shows how fast price has to move to find size.</p><ol><li><strong>Read the top of book.</strong> Note the best bid, the best ask and the spread between them.</li><li><strong>Sum the band.</strong> Add every bid size at or above mid minus 1%, and every ask size at or below mid plus 1%.</li><li><strong>Walk your order.</strong> Consume levels from the side you will trade into and compute the average fill.</li><li><strong>Watch the change.</strong> Track whether that band grows, shrinks or refills after a trade, because a book that keeps refilling is different from one that is simply large.</li></ol><div class="formula"><b>Spread</b> = best ask − best bid, and <b>Spread %</b> = Spread ÷ Mid × 100 <div class="note">Mid = (best ask + best bid) ÷ 2. This is the cost of crossing once, not the cost of the whole order.</div></div><div class="formula"><b>Depth ±1%</b> = Σ size(bids ≥ 0.99 × Mid) + Σ size(asks ≤ 1.01 × Mid) <div class="note">A simple band measure. Compare it with your order size, not with your account balance.</div></div><div class="formula"><b>Average fill</b> = Σ(qᵢ × pᵢ) ÷ Q, over the levels consumed <div class="note">Q is your total size; qᵢ and pᵢ are the size and price taken at each level. Slippage = average fill − best price.</div></div><p>A worked case from the Bitsgap academy illustrates the arithmetic. On its ETH/USDT snapshot, an 8 ETH market buy consumes 0.9 at 3,100.60, 1.8 at 3,101.10, 4.0 at 3,102.00 and 1.3 at 3,103.20, giving an average near 3,101.84. That is about 0.04% slippage on a liquid book. The same order on a thin altcoin book can walk several percent.</p><table class="cmp"><tr><td><b>Feature</b></td><td><b>Deep book</b></td><td><b>Thin book</b></td></tr><tr><td>Spread</td><td>Tight, but not the main factor</td><td>Can look tight at the top while the second level is far away</td></tr><tr><td>Depth inside ±1%</td><td>Large relative to your size</td><td>Small; a modest order walks levels</td></tr><tr><td>Market order cost</td><td>Close to the quoted price</td><td>Average fill well away from the quote</td></tr><tr><td>Reliability of walls</td><td>Refills after trades</td><td>Can vanish, and one order can dominate</td></tr></table>
+</section>
+
+<section id="s03">
+  <div class="section-header">
+    <div class="section-num">§03</div>
+    <div>
+      <div class="section-title">Visual</div>
+      <div class="section-sub">CUMULATIVE DEPTH AROUND THE MID</div>
+    </div>
+  </div>
+  <div class="skim">The cumulative curves show how much size sits inside each distance from the mid, with the ±1% band that the current BTC depth data is measured against.</div>
+<div class="svg-wrap"><svg viewBox="0 0 800 420" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="800" height="420" fill="#faf8f5"/><text x="400" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#1c1917">Cumulative depth around mid (illustrative book, not live)</text><rect x="155" y="40" width="490" height="300" fill="#a3e635" fill-opacity="0.14"/><text x="160" y="58" font-family="JetBrains Mono, monospace" font-size="12" fill="#78350f">±1% depth band</text><line x1="60" y1="340" x2="740" y2="340" stroke="#78716c" stroke-width="1.5"/><line x1="400" y1="40" x2="400" y2="340" stroke="#1c1917" stroke-dasharray="4 4" stroke-width="1"/><text x="400" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917">MID</text><polyline points="400,340 395,329 380,310 355,281 320,238 275,178 210,114 100,60" fill="none" stroke="#22c55e" stroke-width="3"/><polyline points="400,340 405,333 420,319 445,289 480,254 525,211 590,146 700,81" fill="none" stroke="#ef4444" stroke-width="3"/><text x="70" y="84" font-family="Inter, sans-serif" font-size="13" fill="#22c55e">Bids: cumulative buy size</text><text x="470" y="100" font-family="Inter, sans-serif" font-size="13" fill="#ef4444">Asks: cumulative sell size</text><circle cx="155" cy="340" r="4" fill="#fbbf24"/><circle cx="645" cy="340" r="4" fill="#fbbf24"/><text x="100" y="362" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#44403c">−$600</text><text x="400" y="362" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#44403c">mid</text><text x="700" y="362" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#44403c">+$600</text><text x="155" y="382" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#78350f">−1%</text><text x="645" y="382" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#78350f">+1%</text><rect x="500" y="170" width="250" height="0" fill="none"/><text x="60" y="404" font-family="Inter, sans-serif" font-size="12" fill="#44403c">Read the slope: a steep curve means more size per dollar of distance. A flat stretch is a gap the walk will cross quickly.</text></svg><div class="svg-caption"><em>Cumulative bid and ask size against distance from mid. The shaded band is the ±1% zone that depth measures count. Illustrative numbers, not a live book.</em></div></div><p>The curves carry the whole argument. The bid curve climbs quickly near mid and then flattens, which tells you the first few hundred dollars of buy size are dense. The ask curve rises more slowly on this illustrative book, so a sell order of a given size walks further. The chart does not tell you who placed the size or whether it will still be there in five seconds. It tells you how much a given order would have to cross.</p><table class="cmp"><tr><td><b>Depth measure</b></td><td><b>What it says</b></td><td><b>Source and date</b></td></tr><tr><td>BTC depth within 1% of midpoint</td><td>Down about 56% from the year high, lowest of the year in early December</td><td>Talos data, reported by Bloomberg, 12 Dec 2026</td></tr><tr><td>Binance and Coinbase depth within 1%</td><td>60% to 70% below its 90-day median during the sell-off</td><td>CoinAlertNews, 13 Dec 2026</td></tr><tr><td>Spot depth within 1% (alternative figure)</td><td>Down nearly 38% from its 2026 peak</td><td>Coinskid citing TokenPost. [Sources differ] on the size of the drop</td></tr></table><p>The reported figures disagree on how far depth fell, and the gap matters for sizing. The direction is consistent across sources: the book near price has not rebuilt since the late-October Binance security incident, which one report put at about $6.3 billion. Use the Talos number as the stronger read and the 38% figure as a lower bound on the damage.</p>
+</section>
+
+<section id="s04">
+  <div class="section-header">
+    <div class="section-num">§04</div>
+    <div>
+      <div class="section-title">In Practice</div>
+      <div class="section-sub">SIZE AGAINST THE BOOK, NOT THE BALANCE</div>
+    </div>
+  </div>
+  <div class="skim">Size against the depth inside 1% on the side you exit through, never against the balance in your account or the spread on the screen.</div>
+<div class="practice"><div class="practice-card"><div class="num">1</div><div><h4>Size against the band, not the balance</h4><p>Before a market order, add the depth inside ±1% on the side you will trade into. Cap your order at a fraction of that number so the walk stays within a level or two. Your account can afford the trade while the book cannot.</p></div></div><div class="practice-card"><div class="num">2</div><div><h4>Compute the average fill, not the quote</h4><p>Walk the levels in your head or in a sheet. The quote is the first step; the average fill is what lands in your account. If the average is more than your stop distance, the trade plan is broken before you press the button.</p></div></div><div class="practice-card"><div class="num">3</div><div><h4>Read the change in depth, not one wall</h4><p>A large resting order matters less than whether depth refills after trades. Refilling depth at one level is a patient seller; depth that disappears as price approaches is a warning. Track the band over several minutes before you trust it.</p></div></div><div class="practice-card"><div class="num">4</div><div><h4>Cut size when the book is thin</h4><p>When depth is well below its recent median, reduce size or split the order. Stops become market orders at the worst moment, so a thin book turns a planned 1R loss into something larger.</p></div></div></div><div class="worked"><h5>Worked example: a stop that fills at 1.4R (illustrative book)</h5><table><tr><td>Setup</td><td>Long 10 BTC from 49,100, stop at 48,800. Planned risk 300 per BTC, or 3,000 total (1R).</td></tr><tr><td>Bids at trigger</td><td>3 BTC at 48,800; 4 BTC at 48,700; 3 BTC at 48,550. Total 10 BTC.</td></tr><tr><td>Average fill</td><td>(3 × 48,800 + 4 × 48,700 + 3 × 48,550) ÷ 10 = 48,685</td></tr><tr><td>Realised loss</td><td>49,100 − 48,685 = 415 per BTC, or 4,150 total</td></tr><tr><td>In R</td><td>4,150 ÷ 3,000 ≈ 1.4R. The stop did its job; the book added 0.4R of slippage.</td></tr></table></div><div class="tf-note"><b>Timeframe fit:</b> read depth on the 1-minute to 15-minute execution window, and use the 4H chart only for the bias. Depth changes faster than the bar, so check it at the moment you act, not at the last close.</div>
+</section>
+
+<section id="s05">
+  <div class="section-header">
+    <div class="section-num">§05</div>
+    <div>
+      <div class="section-title">Live Tape</div>
+      <div class="section-sub">THIN BOOK, WEEKEND TAPE</div>
+    </div>
+  </div>
+  <div class="skim">BTC order-book depth within 1% of the midpoint sits well below its year high after the late-October Binance incident, and the weekend book is thinner still.</div>
+<div class="tape"><div class="tape-label">● Live Tape · BTCUSDT.P · 4H · 27 Dec 2026</div><h4>Price has climbed back above $49,000 on a book that still holds well under its year-high depth.</h4><p>No verified depth print from the last 24 to 48 hours was available to me, so this is the most recent honest instance plus today's live snapshot. BTC fell through $60,000 on 2 December, broke below $41,000 on 5 December, and printed an intraday low near <strong>$45,643</strong> on 11 December, down as much as 3.6%. Talos data showed depth within 1% of the midpoint had fallen <strong>56%</strong> from its year high, and hit its lowest level of the year in early December. The live snapshot taken at 22:45 UTC on 26 December (09:45 Sydney, 27 December) shows BTC at <strong>$49,141</strong>, down 1.37% over 24 hours and up 4.77% over 7 days, with a 24-hour volume of about $16.4 billion. Sunday trade is the weekend book, which runs thinner.</p><div class="nums"><div style="overflow-x:auto"><table><tr><td>Level / event</td><td>Value (price, time)</td></tr><tr><td>2 Dec</td><td>About $60,000, start of the slide</td></tr><tr><td>5 Dec</td><td>Below $41,000, pared later the same session</td></tr><tr><td>11 Dec</td><td>Intraday low $45,643, down as much as 3.6%</td></tr><tr><td>13 Dec</td><td>Near $47,800</td></tr><tr><td>24 Dec</td><td>Back above $48,000</td></tr><tr><td>26 Dec 22:45 UTC (27 Dec 09:45 Sydney)</td><td>$49,141, 24h −1.37%, 7d +4.77%</td></tr><tr><td>Depth within ±1% of mid</td><td>−56% from YTD high; lowest of year early Dec</td></tr><tr><td>Fear and Greed</td><td>15, Extreme Fear (live feed)</td></tr></table></div></div><iframe src="https://s.tradingview.com/widgetembed/?symbol=BINANCE:BTCUSDT.P&interval=240&theme=dark" style="width:100%;height:420px;border:0;" loading="lazy"></iframe><div class="read"><b>Read</b> Price has recovered roughly half of the early-December drawdown while depth inside 1% sits near 44% of its year high, so each push in either direction carries more walk than the chart suggests.</div></div>
+</section>
+
+<section id="s06">
+  <div class="section-header">
+    <div class="section-num">§06</div>
+    <div>
+      <div class="section-title">Quotes</div>
+      <div class="section-sub">CLASSIC AND CURRENT VOICES</div>
+    </div>
+  </div>
+  <div class="skim">Wyckoff framed the tape as the truth-teller that is hard to read; the modern equivalent of that tape now includes the standing book, and the current read on depth comes from an institutional venue.</div>
+<div class="quote"><p>“The tape tells the truth, but often it is hard to understand.” [Quoted in a secondary summary; not verified against the 1910 text.]</p><div class="attr"><b>Richard D. Wyckoff</b> · Studies in Tape Reading · 1910 · <a href='https://tradelosstracker.com/library/book/19-studies-in-tape-reading-wyckoff/extended'>book summary</a></div></div><div class="quote"><p>“Until liquidity meaningfully recovers, headlines around quantum computing are likely to have a disproportionate impact on Bitcoin’s price relative to the underlying risk.”</p><div class="attr"><b>Kelly Ye</b> · head of research, Talos · 2026 · <a href='https://www.advisorperspectives.com/articles/2026/12/24/bitcoin-climbs-48-000-oil-drops-quantum-concerns-ease'>Advisor Perspectives</a></div></div><div class="quote"><p>[Paraphrased] Visible liquidity is never the liquidity that actually sits at those levels, because the book shows only limit orders and only to the depth the venue displays.</p><div class="attr"><b>Rubén Villahermosa</b> · Wyckoff 2.0: Structures, Volume Profile and Order Flow · book, Advanced Technical Analysis Book 2 · no live link</div></div>
+</section>
+
+<section id="s07">
+  <div class="section-header">
+    <div class="section-num">§07</div>
+    <div>
+      <div class="section-title">Common Traps</div>
+      <div class="section-sub">WHERE THE BOOK LIES TO YOU</div>
+    </div>
+  </div>
+  <div class="skim">Treating a visible wall or a tight spread as real liquidity, when the size can be pulled and the depth beyond the first level may be thin.</div>
+<div class="trap"><div class="num">1</div><div><h5>Treating a wall as support</h5><p>A large bid can be pulled as price approaches it, and an order in the book costs nothing until it fills. Use a wall as a reason to watch what happens at that level, not as a floor for a stop.</p></div></div><div class="trap"><div class="num">2</div><div><h5>Trusting the spread on a thin book</h5><p>A narrow spread with thin depth is the common trap, because the second level can sit a couple of percent away. Check the band, not the quote, before you size up.</p></div></div><div class="trap"><div class="num">3</div><div><h5>Sizing against the account rather than the book</h5><p>A position you can margin is not a position the book can absorb. Cap market orders and stops at a fraction of the depth inside 1% on the exit side.</p></div></div><div class="trap"><div class="num">4</div><div><h5>Ignoring the weekend and overnight book</h5><p>Crypto books run around the clock, so depth can be thin overnight and on weekends. Sunday trade is exactly when a planned stop can fill far from its trigger.</p></div></div><div class="trap anti"><div class="num">!</div><div><h5>Overhyped: depth as a predictive signal</h5><p>Depth tells you what an order will cost, not which way price will go. Thin depth does not pick a direction; it amplifies whichever side shows up first. Anyone selling depth as a forecast is selling a chart, not a read on the book.</p></div></div>
+</section>
+
+<section id="s08">
+  <div class="section-header">
+    <div class="section-num">§08</div>
+    <div>
+      <div class="section-title">Further Reading</div>
+      <div class="section-sub">WHERE TO GO DEEPER</div>
+    </div>
+  </div>
+  <div class="skim">Bitsgap's order-book lesson and QuantVPS's guide for mechanics, plus the Talos depth data behind the current BTC read.</div>
+<div class="fr"><div class="fr-item"><div class="fr-type">Guide</div><div class="fr-body"><a href='https://bitsgap.com/academy/basics/how-to-read-an-order-book'>How to Read an Order Book in Crypto: Bids, Asks and Depth</a><span>Bitsgap Academy lesson with a worked ETH/USDT book, average-fill arithmetic and the wall caveat. Verified this run.</span></div></div><div class="fr-item"><div class="fr-type">Guide</div><div class="fr-body"><a href='https://www.quantvps.com/blog/how-to-read-an-order-book'>How to Read an Order Book: Bids, Asks and Depth</a><span>QuantVPS guide covering DOM versus depth chart and how futures, crypto and prediction markets expose their books. Vendor-authored; verified this run.</span></div></div><div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href='https://www.binance.com/en/square/post/12-12-2026-bitcoin-news-bitcoin-market-depth-falls-56-from-year-high-as-thin-liquidity-amplifies-price-swings-398066801663389'>Bitcoin market depth falls 56% from year high</a><span>Bloomberg-sourced report on Talos depth data and the late-October Binance incident. Repost on Binance Square; not independently fetched.</span></div></div><div class="fr-item"><div class="fr-type">Book</div><div class="fr-body"><a href='https://tradelosstracker.com/library/book/19-studies-in-tape-reading-wyckoff/extended'>Studies in Tape Reading, Richard D. Wyckoff (1910)</a><span>The original tape-reading text. Linked as a secondary summary; read the full text for the exact wording.</span></div></div><div class="fr-item"><div class="fr-type">Reference</div><div class="fr-body"><a href='https://tradingwyckoff.com/en/glossary/'>Trading Glossary: Wyckoff, Volume Profile and More</a><span>Short definition of Depth of Market and Level 2, useful for matching platform terms to the concept.</span></div></div></div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+<div class="sources"><b>Sources</b><a href='https://bitsgap.com/academy/basics/how-to-read-an-order-book'>Bitsgap Academy: How to Read an Order Book</a> <a href='https://www.quantvps.com/blog/how-to-read-an-order-book'>QuantVPS: How to Read an Order Book</a> <a href='https://www.advisorperspectives.com/articles/2026/12/24/bitcoin-climbs-48-000-oil-drops-quantum-concerns-ease'>Advisor Perspectives: Bitcoin climbs above $48,000</a> <a href='https://www.binance.com/en/square/post/12-12-2026-bitcoin-news-bitcoin-market-depth-falls-56-from-year-high-as-thin-liquidity-amplifies-price-swings-398066801663389'>Bloomberg via Binance Square: market depth falls 56%</a> <a href='https://www.lookonchain.com/feeds/85496'>Lookonchain: BTC liquidity continues to contract (Talos data)</a> <a href='https://coinalertnews.com/news/2026/12/13/bitcoin-cycle-underperformance-liquidity'>CoinAlertNews: post-crash liquidity thinning</a> <a href='https://www.coinskid.com/answers/27882/bitcoin-liquidity-thins-as-2026-gains-vanish/'>Coinskid: BTC liquidity thins (38% figure)</a> <a href='https://www.coingecko.com/'>CoinGecko live block (fetched 26 Dec 2026 22:45 UTC)</a></div>
+  <div>Alpha · Issue TBC · Sunday, 27 December 2026 · Sydney · NGM Capital</div>
+  <div class="disc">Education, not advice. Trade your own system.</div>
+</div>
+
+</div><!-- end .content -->
+</div><!-- end .outer -->
+
+<div style="font-family:sans-serif;font-size:12px;padding:10px 16px;background:#0A1628;text-align:center;"><a href="../../index.html" style="color:#8BA4C0;text-decoration:none;">&#8592; All Briefings</a> <span style="color:#a3e635;font-weight:600;"> &middot; Alpha</span></div>
+</body>
+</html>
