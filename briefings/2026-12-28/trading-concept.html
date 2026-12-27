@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha — Bid/Ask Imbalance | Monday, 28 December 2026</title>
+<meta property="og:description" content="Bid/Ask Imbalance is the skew between resting buy and sell size near mid. Useful as a snapshot, dangerous alone because cancelled size lies. Tape must confirm it.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ngmicapital.github.io/GM-Research/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#faf8f5;
+  --bg-2:#f3f0ea;
+  --card:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --rule:#e7e5e4;
+  --accent:#a3e635;
+  --accent-ink:#3f6212;
+  --accent-dim:#f7fee7;
+  --warn:#fbbf24;
+  --warn-dim:#fef3c7;
+  --warn-ink:#78350f;
+  --pos:#22c55e;
+  --neg:#ef4444;
+  --terminal-bg:#1c1917;
+  --terminal-ink:#fafaf9;
+  --terminal-accent:#bef264;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(63,98,18,0.25)}
+a:hover{border-bottom-color:var(--accent-ink)}
+.outer{display:flex;gap:36px;max-width:1160px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header{grid-column:1/-1;padding:32px 0 24px;border-bottom:2px solid var(--ink);margin-bottom:28px;width:100%}
+.pretitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.pretitle .dot{color:var(--accent);font-size:16px;vertical-align:-2px;margin:0 6px}
+h1{font-family:'DM Serif Display',serif;font-size:56px;line-height:1;letter-spacing:-0.015em;font-weight:400;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--accent-ink)}
+.meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meta .pill{background:var(--accent-dim);color:var(--accent-ink);padding:4px 10px;border-radius:3px;border:1px solid var(--accent);font-weight:600;letter-spacing:0.8px}
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.toc{width:40px;flex-shrink:0;transition:width 0.2s ease}
+.toc.toc-open{width:188px}
+.toc-sticky{position:sticky;top:24px}
+.toc-toggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;cursor:pointer;color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:15px;padding:0;line-height:1}
+.toc-toggle:hover{background:var(--accent-dim);border-color:var(--accent)}
+.toc-body{display:none;margin-top:10px}
+.toc.toc-open .toc-body{display:block}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);text-transform:uppercase;letter-spacing:0.5px}
+.toc a:hover{color:var(--accent-ink)}
+.toc a .num{color:var(--accent-ink);margin-right:8px;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── TL;DR ───────────────────────────────────────────────────── */
+.tldr{background:var(--accent-dim);border-left:4px solid var(--accent);padding:22px 26px;margin-bottom:44px;border-radius:2px}
+.tldr-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent-ink);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.tldr-text{font-size:16px;line-height:1.65;color:var(--ink)}
+.tldr-text strong{color:var(--accent-ink)}
+
+/* ── Sections ───────────────────────────────────────────────── */
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+.section-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent-ink);letter-spacing:1px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;letter-spacing:-0.01em;font-weight:400}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+.skim{background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:3px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;line-height:1.55;margin-bottom:22px;position:relative}
+.skim::before{content:"SKIM";position:absolute;top:-9px;left:14px;background:var(--accent);color:var(--accent-ink);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:2px}
+
+p{margin-bottom:14px;color:var(--ink-2)}
+p strong,li strong{color:var(--ink);font-weight:600}
+
+/* Glossary pill row */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill-term{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:7px 14px;font-size:12.5px;display:inline-flex;gap:8px;align-items:center}
+.pill-term b{font-family:'JetBrains Mono',monospace;color:var(--accent-ink);font-weight:700;font-size:11.5px}
+.pill-term span{color:var(--ink-2)}
+
+/* Key takeaway callout */
+.remember{background:var(--bg-2);border-left:3px solid var(--accent-ink);padding:14px 18px;margin-top:20px;font-style:italic;color:var(--ink);border-radius:2px}
+.remember b{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-ink);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Formula block */
+.formula{background:var(--warn-dim);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--warn-ink);margin:14px 0;line-height:1.8;overflow-x:auto}
+.formula b{color:#431407;font-weight:700}
+.formula .note{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Two-col comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp th{background:var(--bg-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink)}
+table.cmp td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+
+/* SVG wrap */
+.svg-wrap{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:18px 0}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.svg-caption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;text-align:center}
+
+/* Practice cards */
+.practice{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+.practice-card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:3px;padding:16px 20px;display:flex;gap:16px}
+.practice-card .num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent-ink);line-height:1;font-style:italic;flex-shrink:0}
+.practice-card h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;font-family:'Inter',sans-serif}
+.practice-card p{font-size:13.5px;line-height:1.55;margin:0}
+
+.worked{background:var(--bg-2);border-radius:4px;padding:16px 20px;margin:18px 0;font-size:13.5px;line-height:1.65}
+.worked h5{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px;font-weight:700}
+.worked table{width:100%;border-collapse:collapse}
+.worked td{padding:4px 0;vertical-align:top}
+.worked td:first-child{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);width:160px;font-size:12px}
+
+.tf-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);letter-spacing:0.3px}
+.tf-note b{color:var(--accent-ink);font-weight:700}
+
+/* Live Tape dark card */
+.tape{background:var(--terminal-bg);color:var(--terminal-ink);border-radius:6px;padding:26px 28px;margin:16px 0}
+.tape-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--terminal-accent);text-transform:uppercase;margin-bottom:14px}
+.tape h4{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:12px;color:var(--terminal-ink)}
+.tape p{color:#d6d3d1;margin-bottom:10px}
+.tape strong,.tape em,.tape b{color:var(--terminal-ink)}
+.tape .nums{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(163,230,53,0.08);border:1px solid rgba(163,230,53,0.25);border-radius:4px;padding:12px 14px;margin:14px 0;color:#ecfccb}
+.tape .nums table{width:100%;border-collapse:collapse}
+.tape .nums td{padding:4px 0;color:#ecfccb}
+.tape .nums td:first-child{color:#a8a29e;width:170px;font-size:11.5px;letter-spacing:0.5px}
+.tape iframe{border-radius:4px;margin:14px 0 10px}
+.tape .read{background:rgba(255,255,255,0.03);border-left:3px solid var(--terminal-accent);padding:12px 16px;margin-top:14px;font-size:14px;color:var(--terminal-ink)}
+.tape .read b{color:var(--terminal-accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Quotes */
+.quote{border-left:4px solid var(--accent);background:var(--accent-dim);padding:16px 22px;margin:14px 0;border-radius:2px}
+.quote p{font-style:italic;font-size:15.5px;color:var(--ink);margin:0}
+.quote .attr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.5px}
+.quote .attr b{color:var(--accent-ink);font-style:normal}
+
+/* Traps */
+.trap{background:var(--warn-dim);border-left:3px solid var(--warn);border-radius:2px;padding:14px 20px;margin:10px 0;display:flex;gap:14px}
+.trap .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--warn-ink);font-style:italic;line-height:1;flex-shrink:0}
+.trap h5{font-size:14.5px;font-weight:700;color:var(--warn-ink);margin-bottom:4px;font-family:'Inter',sans-serif}
+.trap p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.55}
+.trap.anti{background:var(--bg-2);border-left-color:var(--ink)}
+.trap.anti h5{color:var(--ink)}
+
+/* Further Reading */
+.fr{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.fr-item{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.fr-item:last-child{border-bottom:none}
+.fr-type{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.fr-body{font-size:13.5px;color:var(--ink-2)}
+.fr-body a{color:var(--ink);font-weight:600;border-bottom-color:var(--rule)}
+.fr-body span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+
+/* Footer */
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
+.footer .sources{margin-bottom:16px}
+.footer .sources b{color:var(--ink);display:block;margin-bottom:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.footer .sources a{color:var(--muted);border-bottom-color:var(--rule);font-size:11px;display:inline-block;margin-right:12px;line-height:1.8}
+.footer .disc{margin-top:12px;font-style:italic;color:var(--muted);font-size:11px}
+
+/* Mobile */
+@media(max-width:860px){
+  h1{font-size:40px}
+  .section-title{font-size:26px}
+  .outer{flex-direction:column;gap:20px}
+  .toc{width:100%!important;position:static}
+  .toc-toggle{display:none}
+  .toc-sticky{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .toc-body{display:flex!important;gap:8px;overflow-x:auto;margin-top:0}
+  .toc a{white-space:nowrap;padding:5px 12px;background:var(--bg-2);border:1px solid var(--rule);border-radius:4px;border-bottom:1px solid var(--rule)}
+  .fr-item{grid-template-columns:1fr;gap:3px}
+  .practice-card{flex-direction:column;gap:4px}
+  .practice-card .num{font-size:24px}
+}
+</style>
+<script type="application/json" id="gm-meta">{"headline":"Bid/Ask Imbalance: the resting-size skew is a hint, and the tape has to confirm it","preview":"Imbalance compares bid and ask size near mid. It is a snapshot that cancelled size can fake, so BTC's 27 Dec reclaim of $50k is the live test.","tags":["concept","orderflow","BTC"]}</script>
+</head>
+<body>
+
+<div class="outer">
+
+<!-- ── Left TOC ──────────────────────────────────────────── -->
+<aside class="toc" id="toc">
+  <div class="toc-sticky">
+    <button class="toc-toggle" onclick="document.getElementById('toc').classList.toggle('toc-open')" title="Toggle contents">☰</button>
+    <div class="toc-body">
+      <div class="toc-label">Contents</div>
+      <a href="#s01"><span class="num">§01</span>What It Is</a>
+      <a href="#s02"><span class="num">§02</span>Mechanics</a>
+      <a href="#s03"><span class="num">§03</span>Visual</a>
+      <a href="#s04"><span class="num">§04</span>In Practice</a>
+      <a href="#s05"><span class="num">§05</span>Live Tape</a>
+      <a href="#s06"><span class="num">§06</span>Quotes</a>
+      <a href="#s07"><span class="num">§07</span>Common Traps</a>
+      <a href="#s08"><span class="num">§08</span>Further Reading</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main column ───────────────────────────────────────── -->
+<div class="content">
+
+<!-- Header -->
+<header class="header">
+  <div class="pretitle">Alpha <span class="dot">●</span> Trading Concepts <span class="dot">●</span> Daily</div>
+  <h1><em>Alpha</em> — Bid/Ask Imbalance</h1>
+  <div class="meta">
+    <span>Monday, 28 December 2026</span>
+    <span>·</span>
+    <span>Sydney, Australia</span>
+    <span>·</span>
+    <span>Issue TBC</span>
+    <span class="pill">11 min read</span>
+  </div>
+</header>
+
+<!-- TL;DR -->
+<div class="tldr">
+  <div class="tldr-label">TL;DR</div>
+  <p class="tldr-text">Bid/Ask Imbalance is the skew between resting buy size and resting sell size near the current mid, and it tells you which side of the book is leaning on price right now. It matters because a thick bid stack makes the next wave of selling travel less far, but it is only a snapshot, and size that gets pulled before it trades can fake the whole picture. <strong>Practical takeaway:</strong> treat a skew as a hypothesis, then demand that aggressive prints hit the heavy side and that the heavy side refuses to fold before you act on it.</p>
+</div>
+
+<section id="s01">
+  <div class="section-header">
+    <div class="section-num">§01</div>
+    <div>
+      <div class="section-title">What It Is</div>
+      <div class="section-sub">The resting-size skew, stated plainly</div>
+    </div>
+  </div>
+  <div class="skim">Bid/Ask Imbalance is the normalised difference between the resting buy size and the resting sell size near the mid, so it reads as a <em>lean</em> in the book at one moment.</div>
+<p>Bid/Ask Imbalance is the lean in the order book at a single moment, and my position is that it is the cheapest orderflow read you can take and also the most over-trusted. It answers one narrow question: which side of the book is holding more displayed size near the mid right now. It says nothing about whether that size is real, whether it will stay, or whether an aggressive order is already on its way to test it.</p><p>It builds directly on the Orderbook Depth issue from 27 December (Issue cross-link). That piece covered how much size sits inside a band around mid; imbalance takes the same band and compares the two sides. Depth tells you how far a market order will walk. Imbalance tells you which direction the walk is more likely to begin, and that is only useful if you already know how deep each side is.</p><p>The common form is a normalised score between minus one and plus one. Positive means bid-heavy, negative means ask-heavy, and zero means the book is balanced inside the band. Some desks use a plain ratio (bid size divided by ask size), which carries the same information on a different scale. Whichever you use, both sides must be measured over the same distance from mid, because comparing a tight bid band with a wide ask band is a units error, not a signal.</p><div class="pills"><div class="pill-term"><b>Resting size</b><span>Displayed limit orders waiting on each side of the book.</span></div><div class="pill-term"><b>Band</b><span>The distance from mid over which both sides are summed.</span></div><div class="pill-term"><b>Normalised score</b><span>Bid minus ask, divided by their total, bounded to ±1.</span></div><div class="pill-term"><b>Book vs flow</b><span>A snapshot of size versus net activity over an interval.</span></div></div><div class="remember"><b>Remember</b> If you only remember one thing: an imbalance is a snapshot of displayed size, so it becomes a signal only when aggressive prints and the heavy side agree with it.</div>
+</section>
+
+<section id="s02">
+  <div class="section-header">
+    <div class="section-num">§02</div>
+    <div>
+      <div class="section-title">Mechanics</div>
+      <div class="section-sub">From two stacks of size to one normalised score</div>
+    </div>
+  </div>
+  <div class="skim">The skew is calculated from displayed depth inside the same band on each side, and it only becomes pressure when the book persists and aggressive flow tests it.</div>
+<p><b>Step 1: Fix the band.</b> Choose a distance from mid, for example 0.5% or the top five levels, and use it for both sides without exception. The band is the most important choice you make, because it decides which size counts as the book's stance.</p><p><b>Step 2: Sum each side.</b> Add the resting bid size inside the band and the resting ask size inside the same band. Ignore size outside the band for this read, since it sits too far away to change the next few prints.</p><p><b>Step 3: Normalise.</b> Subtract the ask from the bid and divide by the total. This keeps the score between minus one and plus one, so a reading in one market can be compared with the same reading in another.</p><p><b>Step 4: Track persistence.</b> A single snapshot is noise. Sample the score across several updates and note whether the lean survives refreshes or flips with each one.</p><div class="formula"><b>I</b> = (Q<sub>bid</sub> − Q<sub>ask</sub>) ÷ (Q<sub>bid</sub> + Q<sub>ask</sub>) <div class="note">Q is resting size inside the same band from mid. I runs from −1 (all ask) to +1 (all bid). Illustrative: Q<sub>bid</sub> = 620 BTC, Q<sub>ask</sub> = 240 BTC gives I = 380 ÷ 860 = +0.44, roughly a 2.6 : 1 bid-heavy book.</div></div><p>Variant comparison. The four versions people mean when they say imbalance answer different questions, and mixing them up is where most bad reads start.</p><table class="cmp"><tr><th>Variant</th><th>What it measures</th><th>Blind spot</th></tr><tr><td>Top-of-book imbalance</td><td>Best bid size against best ask size</td><td>One level is easy to spoof and flips on every refresh</td></tr><tr><td>Band imbalance (N levels)</td><td>Summed size within a distance or top N levels</td><td>Size behind the band is invisible; the band choice drives the answer</td></tr><tr><td>Order flow imbalance</td><td>Net of arrivals, cancellations and trades over an interval</td><td>Needs event data and is harder to read by eye</td></tr><tr><td>Trade imbalance</td><td>Buyer-initiated against seller-initiated volume</td><td>Shows realised aggression, not intent to keep trading there</td></tr></table>
+</section>
+
+<section id="s03">
+  <div class="section-header">
+    <div class="section-num">§03</div>
+    <div>
+      <div class="section-title">Visual</div>
+      <div class="section-sub">A depth ladder, bid against ask, with the score worked</div>
+    </div>
+  </div>
+  <div class="skim">The depth ladder shows bid bars against ask bars at five levels, with the score worked underneath so you can see how a lean becomes a number.</div>
+<div class="svg-wrap"><svg viewBox="0 0 800 420" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="800" height="420" fill="#faf8f5"/><text x="215" y="40" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#15803d" text-anchor="middle">BID: resting buy size</text><text x="585" y="40" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#b91c1c" text-anchor="middle">ASK: resting sell size</text><text x="400" y="70" font-family="JetBrains Mono, monospace" font-size="11" fill="#78716c" text-anchor="middle">band: 5 levels each side of mid</text><line x1="400" y1="90" x2="400" y2="300" stroke="#1c1917" stroke-width="1.5" stroke-dasharray="4 4"/><text x="400" y="318" font-family="JetBrains Mono, monospace" font-size="11" fill="#1c1917" text-anchor="middle">mid</text><rect x="235" y="100" width="165" height="30" fill="#22c55e" opacity="0.85"/><text x="225" y="120" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917" text-anchor="end">150</text><rect x="257" y="140" width="143" height="30" fill="#22c55e" opacity="0.85"/><text x="247" y="160" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917" text-anchor="end">130</text><rect x="279" y="180" width="121" height="30" fill="#22c55e" opacity="0.85"/><text x="269" y="200" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917" text-anchor="end">110</text><rect x="312" y="220" width="88" height="30" fill="#22c55e" opacity="0.85"/><text x="302" y="240" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917" text-anchor="end">80</text><rect x="334" y="260" width="66" height="30" fill="#22c55e" opacity="0.85"/><text x="324" y="280" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917" text-anchor="end">60</text><text x="400" y="120" font-family="JetBrains Mono, monospace" font-size="11" fill="#1c1917" text-anchor="middle">L1</text><text x="400" y="160" font-family="JetBrains Mono, monospace" font-size="11" fill="#1c1917" text-anchor="middle">L2</text><text x="400" y="200" font-family="JetBrains Mono, monospace" font-size="11" fill="#1c1917" text-anchor="middle">L3</text><text x="400" y="240" font-family="JetBrains Mono, monospace" font-size="11" fill="#1c1917" text-anchor="middle">L4</text><text x="400" y="280" font-family="JetBrains Mono, monospace" font-size="11" fill="#1c1917" text-anchor="middle">L5</text><rect x="420" y="100" width="77" height="30" fill="#ef4444" opacity="0.85"/><text x="510" y="120" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917">70</text><rect x="420" y="140" width="66" height="30" fill="#ef4444" opacity="0.85"/><text x="500" y="160" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917">60</text><rect x="420" y="180" width="99" height="30" fill="#ef4444" opacity="0.85"/><text x="532" y="200" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917">90</text><rect x="420" y="220" width="55" height="30" fill="#ef4444" opacity="0.85"/><text x="488" y="240" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917">50</text><rect x="420" y="260" width="44" height="30" fill="#ef4444" opacity="0.85"/><text x="477" y="280" font-family="JetBrains Mono, monospace" font-size="12" fill="#1c1917">40</text><rect x="40" y="360" width="720" height="44" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.5" rx="4"/><text x="400" y="380" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#78350f" text-anchor="middle">I = (530 − 310) ÷ (530 + 310) = +0.26</text><text x="400" y="397" font-family="Inter, sans-serif" font-size="11" fill="#78350f" text-anchor="middle">Bid-leaning, but mild. Not a directional call until the tape tests it.</text></svg><div class="svg-caption"><em>Illustrative five-level depth ladder, sizes in arbitrary units. Bid bars extend left, ask bars extend right, and the score sits underneath. The skew is modest, which is the point: most of the time the lean is small and needs confirmation.</em></div></div><table class="cmp"><tr><th>Level</th><th>Bid size</th><th>Ask size</th><th>Cumulative bid</th><th>Cumulative ask</th></tr><tr><td>L1 (nearest mid)</td><td>150</td><td>70</td><td>150</td><td>70</td></tr><tr><td>L2</td><td>130</td><td>60</td><td>280</td><td>130</td></tr><tr><td>L3</td><td>110</td><td>90</td><td>390</td><td>220</td></tr><tr><td>L4</td><td>80</td><td>50</td><td>470</td><td>270</td></tr><tr><td>L5 (outer)</td><td>60</td><td>40</td><td>530</td><td>310</td></tr></table><p>Read the diagram in two passes. First, look at the inner levels: L1 to L2 carry most of the bid lean and are the ones a market sell meets first, so a thinning L1 is where a skew gets consumed. Second, look at the outer levels: the ask side is thinner farther out, which is why the bid side looks heavier on the cumulative view than it does at the touch.</p><p>The caption number is not a forecast. The same ladder can be bid-heavy in the morning and empty by the afternoon because the size was cancelled rather than filled. Persistence across updates, and whether size reappears after a test, is what separates a real lean from a decoy.</p>
+</section>
+
+<section id="s04">
+  <div class="section-header">
+    <div class="section-num">§04</div>
+    <div>
+      <div class="section-title">In Practice</div>
+      <div class="section-sub">Three rules for using a skew without trusting it blindly</div>
+    </div>
+  </div>
+  <div class="skim">Never trade a skew on its own; a heavy side that does not absorb aggressive selling is a decoy.</div>
+<div class="practice"><div class="practice-card"><div class="num">1</div><div><h4>Demand that the tape confirms the lean</h4><p>A heavy bid side means nothing until aggressive sells hit it and the bids hold. Watch for market sells that print into the bid stack and fail to push the level through.</p></div></div><div class="practice-card"><div class="num">2</div><div><h4>Track persistence, not the flicker</h4><p>A skew that flips with every refresh is quote noise from market makers repricing. A lean that survives several updates, and reappears after a test, is the one worth tracking.</p></div></div><div class="practice-card"><div class="num">3</div><div><h4>Match the band to the trade</h4><p>Use a tight band for entries inside the spread and a wider band for swing context. Whatever band you choose, state it before you read the number, so you cannot shop for the band that agrees with you.</p></div></div></div><div class="worked"><h5>Worked example (illustrative, not a recommendation)</h5><table class="cmp"><tr><th>Item</th><th>Value</th></tr><tr><td>Setup</td><td>Price retests the 49,900 area; bid band within 0.5% reads I = +0.44 and holds across several updates</td></tr><tr><td>Entry</td><td>49,900 on a sell print that fails to push the 49,850 bid level</td></tr><tr><td>Stop</td><td>49,750 (below the band, so the stop is outside the displayed size)</td></tr><tr><td>Target</td><td>50,150 (prior reclaim high area)</td></tr><tr><td>R math</td><td>Risk 150, reward 250, so 1.67R if the target fills before the stop</td></tr><tr><td>Invalidation</td><td>Bid band thins below I = 0.1 and sells print through 49,850, so exit regardless of the stop</td></tr></table></div><div class="tf-note"><b>Timeframe fit:</b> 1m–5m for reading persistence and tape confirmation, 15m–1h for deciding whether the lean matters at all. Do not use a skew on the 4H chart alone; the book is a short-horizon instrument.</div>
+</section>
+
+<section id="s05">
+  <div class="section-header">
+    <div class="section-num">§05</div>
+    <div>
+      <div class="section-title">Live Tape</div>
+      <div class="section-sub">BTC reclaims $50k on 27 Dec and the book has to hold it</div>
+    </div>
+  </div>
+  <div class="skim">BTC reclaimed $50,000 on 27 December, spiked toward $51,000, and the liquidation map shows exactly where the next cascade would sit.</div>
+<div class="tape"><div class="tape-label">● Live Tape · BTCUSDT.P · 4H · 27–28 Dec 2026</div><h4>BTC reclaimed $50,000 on Sunday, spiked toward $51,000, and the book had to hold the reclaim.</h4><p>Coinglass logged BTC at <strong>$49,336.7</strong> on 27 Dec at 10:03 UTC+8 (13:03 Sydney), down 1.36% over 24h, with a 24h range of <strong>$48,618 to $50,121</strong>. Later the same day, TCB put BTC back at <strong>$50,147</strong>, and a BlockBeats and KuCoin flash reported a move past <strong>$51,000</strong> that triggered <strong>$476M</strong> of short liquidations on major CEXs, per Coinglass data. [Sources differ] on intraday prints and on 24h liquidation totals, which one source gives as $102.6M with 58.7% shorts. As of the live block (28 Dec 09:54 Sydney), BTC was at <strong>$49,503</strong>, up 0.56% on 24h, with Fear &amp; Greed at 15 to 16, extreme fear.</p><p>No book-snapshot imbalance reading was retrieved for this run. The levels below are the sourced price and liquidation levels, not measured depth. The point for the skew read is that a move through $50,000 with short liquidations doing the work is a squeeze, and a squeeze does not prove that resting bids were absorbing sells.</p><div class="nums"><div style="overflow-x:auto"><table><tr><td>24h range (Coinglass, 27 Dec 10:03 UTC+8)</td><td>$48,618 to $50,121</td></tr><tr><td>Reclaim of $50,000 (TCB, 27 Dec)</td><td>$50,147 intraday</td></tr><tr><td>Upside liquidation trigger (Coinglass via KuCoin)</td><td>Above $51,000, then $476M short liquidations</td></tr><tr><td>Downside liquidation trigger</td><td>Below $48,000, then $699M long liquidations</td></tr><tr><td>27 Dec low cited by Newstodayworld</td><td>$49,011</td></tr><tr><td>Latest live (CoinGecko block, 27 Dec 22:54 UTC = 28 Dec 09:54 Sydney)</td><td>$49,503, 24h +0.56%</td></tr></table></div></div><iframe src="https://s.tradingview.com/widgetembed/?symbol=BINANCE:BTCUSDT.P&interval=240&theme=dark" style="width:100%;height:420px;border:0;" loading="lazy"></iframe><div class="read"><b>Read</b> The reclaim was carried by liquidation pressure, so the skew that matters is whether the bid stack below $50,000 keeps refusing sells once the short squeeze is exhausted.</div></div>
+</section>
+
+<section id="s06">
+  <div class="section-header">
+    <div class="section-num">§06</div>
+    <div>
+      <div class="section-title">Quotes</div>
+      <div class="section-sub">Classic and academic voices on imbalance</div>
+    </div>
+  </div>
+  <div class="skim">Academic work links order-flow imbalance to short-horizon price moves, and Livermore's patience principle explains why a skew is only worth acting on after it is tested.</div>
+<div class="quote"><p>“[paraphrased] The big money is made by waiting for the market to show its hand, not by reacting to the first move of size.”</p><div class="attr"><b>Jesse Livermore</b> · Reminiscences of a Stock Operator · 1923 · <a href="https://en.wikipedia.org/wiki/Reminiscences_of_a_Stock_Operator">Wikipedia reference</a></div></div><div class="quote"><p>“[paraphrased] Over short horizons, order flow imbalance has a nearly linear relationship with the subsequent change in price.”</p><div class="attr"><b>Cont, Kukanov and Stoikov</b> · academic study of order book events · 2010 · link unavailable this run (Source unavailable: primary paper not fetched)</div></div><p><em>Source unavailable: current-trader quote. No verified quote from a current trader on bid/ask imbalance was retrieved this run, and X threads were not searched. No quote has been invented to fill this slot.</em></p>
+</section>
+
+<section id="s07">
+  <div class="section-header">
+    <div class="section-num">§07</div>
+    <div>
+      <div class="section-title">Common Traps</div>
+      <div class="section-sub">Where imbalance misleads</div>
+    </div>
+  </div>
+  <div class="skim">Treating the displayed book as intent, when much of the size is cancelled before it ever trades.</div>
+<div class="trap"><div class="num">1</div><div><h5>Treating the snapshot as a forecast</h5><p>An imbalance is a hint about the next few seconds of pressure, not a prediction of the next move. Fix it by writing the invalidation before you act, and by exiting when the skew disappears rather than when the price moves against you.</p></div></div><div class="trap"><div class="num">2</div><div><h5>Trusting displayed size that gets pulled</h5><p>Large bids that vanish as price approaches are often spoofed or cancelled size, which is the failure mode covered in the Spoofing and Iceberg issue on 24 Dec (builds on it, Issue cross-link). Fix it by counting only size that survives a test, not size that merely sits there.</p></div></div><div class="trap"><div class="num">3</div><div><h5>Comparing mismatched bands</h5><p>A tight bid band against a wide ask band produces a number that looks like a lean and is actually a units error. Fix it by fixing one band distance and applying it to both sides in every read.</p></div></div><div class="trap"><div class="num">4</div><div><h5>Reading the book with no tape</h5><p>A bid-heavy book with no aggressive sells arriving tells you nothing about who will act. Fix it by pairing the score with the prints: the heavy side has to be tested, and the test has to fail.</p></div></div><div class="trap anti"><div class="num">!</div><div><h5>Overhyped: imbalance as a standalone predictor</h5><p>[Analyst Opinion] The academic link between order flow imbalance and short-horizon price changes is real, but the signal decays quickly and costs often consume it. Much of the online content presents a single screenshot number as a trading system. Treat it as one input to a read, not a setup.</p></div></div>
+</section>
+
+<section id="s08">
+  <div class="section-header">
+    <div class="section-num">§08</div>
+    <div>
+      <div class="section-title">Further Reading</div>
+      <div class="section-sub">Canonical references for the book and the spread</div>
+    </div>
+  </div>
+  <div class="skim">Canonical references on the order book, the top of book, and the bid-ask spread, plus one glossary on persistent imbalance.</div>
+<div class="fr"><div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://en.wikipedia.org/wiki/Order_book">Order book</a><span>Top of book, depth and the spread, from the general reference on how a limit order book is structured.</span></div></div><div class="fr-item"><div class="fr-type">Guide</div><div class="fr-body"><a href="https://www.quantvps.com/blog/how-to-read-an-order-book">How to Read an Order Book: Bids, Asks and Depth</a><span>Practical imbalance formula and the explicit line that an imbalance is a hint, not a forecast.</span></div></div><div class="fr-item"><div class="fr-type">Glossary</div><div class="fr-body"><a href="https://www.scstudies.com/glossary/order-book-imbalance">Sierra Chart: Order book imbalance</a><span>Top-N ratio versus normalised score, and why persistent imbalance can reflect spoofing.</span></div></div><div class="fr-item"><div class="fr-type">Article</div><div class="fr-body"><a href="https://en.wikipedia.org/wiki/Bid%E2%80%93ask_spread">Bid–ask spread</a><span>The spread as a liquidity cost, which sets the price of acting on any imbalance you read.</span></div></div></div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+<div class="sources"><b>Sources</b><a href="https://www.quantvps.com/blog/how-to-read-an-order-book">QuantVPS · How to Read an Order Book</a> <a href="https://www.scstudies.com/glossary/order-book-imbalance">Sierra Chart · Order book imbalance</a> <a href="https://en.wikipedia.org/wiki/Order_book">Wikipedia · Order book</a> <a href="https://en.wikipedia.org/wiki/Bid%E2%80%93ask_spread">Wikipedia · Bid–ask spread</a> <a href="https://www.coinglass.com/currencies/BTC">Coinglass · BTC price and liquidations (27 Dec snapshot)</a> <a href="https://www.kucoin.com/news/flash/btc-breaks-51-000-cex-short-liquidation-intensity-hits-476m">KuCoin Flash · BTC breaks $51,000 (Coinglass data)</a> <a href="https://thecryptobasic.com/2026/12/27/tcb-daily-edition-what-happened-in-crypto-on-december-27-2026/">The Crypto Basic · 27 Dec daily edition</a> <span>Source note: none of the links above were WebFetch-verified this run; all came from search results. Intraday BTC prices and 24h liquidation totals differ across sources and are marked [Sources differ] in §05. Education, not advice. Trade your own system.</span></div>
+  <div>Alpha · Issue TBC · Monday, 28 December 2026 · Sydney · NGM Capital</div>
+  <div class="disc">Education, not advice. Trade your own system.</div>
+</div>
+
+</div><!-- end .content -->
+</div><!-- end .outer -->
+
+<div style="font-family:sans-serif;font-size:12px;padding:10px 16px;background:#0A1628;text-align:center;"><a href="../../index.html" style="color:#8BA4C0;text-decoration:none;">&#8592; All Briefings</a> <span style="color:#a3e635;font-weight:600;"> &middot; Alpha</span></div>
+</body>
+</html>
